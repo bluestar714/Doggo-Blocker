@@ -5,7 +5,7 @@ import AppKit
 struct DoggoBlockerApp: App {
     init() {
         // メニューを開く前から犬が出現するよう、起動時にタイマーを開始する
-        DoggoManager.shared.startTimer()
+        DoggoManager.shared.start()
     }
 
     var body: some Scene {
@@ -26,6 +26,8 @@ private struct MenuContent: View {
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
+        Text(manager.statusText)
+        Divider()
         Button("設定") {
             openWindow(id: SettingsView.windowID)
             NSApp.activate(ignoringOtherApps: true)

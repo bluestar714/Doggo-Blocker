@@ -17,11 +17,7 @@ struct SettingsView: View {
                 .font(.headline)
                 .frame(maxWidth: .infinity)
 
-            VStack(alignment: .leading, spacing: 8) {
-                Text("妨害頻度: \(Int(manager.frequency))%（約\(Int(DoggoManager.interval(forFrequency: manager.frequency)))秒ごと）")
-                    .font(.subheadline)
-                Slider(value: $manager.frequency, in: DoggoManager.frequencyRange)
-            }
+            timingSection
 
             VStack(alignment: .leading, spacing: 8) {
                 Text("犬の種類")
@@ -48,7 +44,54 @@ struct SettingsView: View {
                 .frame(maxWidth: .infinity)
         }
         .padding()
-        .frame(width: 460, height: 520)
+        .frame(width: 460, height: 660)
+    }
+
+    private var timingSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("タイミング")
+                Spacer()
+                Text(manager.statusText)
+                    .foregroundStyle(.secondary)
+            }
+            .font(.subheadline)
+
+            Picker("タイミング", selection: $manager.timing.mode) {
+                ForEach(TimingMode.allCases) { Text($0.title).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+
+            Group {
+                switch manager.timing.mode {
+                case .mischief:
+                    let seconds = Int(TimingSettings.mischiefInterval(forFrequency: manager.timing.frequency))
+                    Text("妨害頻度: \(Int(manager.timing.frequency))%（約\(seconds)秒ごと）")
+                    Slider(value: $manager.timing.frequency, in: TimingSettings.frequencyRange)
+                case .interval:
+                    Stepper(
+                        "\(manager.timing.intervalMinutes)分ごと",
+                        value: $manager.timing.intervalMinutes, in: TimingSettings.intervalRange)
+                case .pomodoro:
+                    HStack(spacing: 24) {
+                        Stepper(
+                            "作業 \(manager.timing.workMinutes)分",
+                            value: $manager.timing.workMinutes, in: TimingSettings.workRange, step: 5)
+                        Stepper(
+                            "休憩 \(manager.timing.breakMinutes)分",
+                            value: $manager.timing.breakMinutes, in: TimingSettings.breakRange)
+                    }
+                    Text("休憩中も作業を続けていると、犬が邪魔をしに来ます")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .frame(maxWidth: .infinity, minHeight: 20, alignment: .leading)
+
+            Toggle("離席中は犬を出さない", isOn: $manager.timing.skipWhenAway)
+            Toggle("会議中・動画再生中は延期する", isOn: $manager.timing.deferWhenBusy)
+        }
     }
 
     private func breedButton(_ breed: Breed) -> some View {

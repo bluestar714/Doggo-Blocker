@@ -4,36 +4,37 @@ import AppKit
 final class DoggoManager: ObservableObject {
     static let shared = DoggoManager()
 
-    static let frequencyRange: ClosedRange<Double> = 10...90
     static let defaultBreedID = "shiba"
 
     @Published var isPaused = false {
-        didSet { if isPaused { clearObstruction() } }
+        didSet { isPaused ? stop() : start() }
     }
-    @Published var frequency: Double {
+    @Published var timing: TimingSettings {
         didSet {
-            defaults.set(frequency, forKey: Keys.frequency)
-            startTimer()
+            guard timing != oldValue else { return }
+            timing.save(to: defaults)
+            if !isPaused { start() }
         }
     }
+    /// メニューと設定画面に出す現在の状態
+    @Published private(set) var statusText = ""
     @Published var breedID: String {
         didSet { defaults.set(breedID, forKey: Keys.breedID) }
     }
 
     private enum Keys {
-        static let frequency = "frequency"
         static let breedID = "breedID"
     }
 
     private let defaults = UserDefaults.standard
     private let store = BreedStore.shared
     private var timer: Timer?
+    private var scheduler: DoggoScheduler?
     private var clearTask: Task<Void, Never>?
     private lazy var overlayWindow = OverlayWindow()
 
     private init() {
-        let saved = defaults.object(forKey: Keys.frequency) as? Double ?? 30
-        frequency = min(max(saved, Self.frequencyRange.lowerBound), Self.frequencyRange.upperBound)
+        timing = TimingSettings(defaults: defaults)
         breedID = defaults.string(forKey: Keys.breedID) ?? Self.defaultBreedID
     }
 
@@ -42,26 +43,65 @@ final class DoggoManager: ObservableObject {
         store.breed(id: breedID) ?? store.breed(id: Self.defaultBreedID) ?? store.breeds.first
     }
 
-    /// 頻度 10% で 50 秒、90% で 10 秒。最長の妨害（5 秒）より必ず長い。
-    nonisolated static func interval(forFrequency frequency: Double) -> TimeInterval {
-        55 - frequency / 2
+    /// 設定に従って、待ち時間を最初から数え始める
+    func start() {
+        timer?.invalidate()
+        scheduler = DoggoScheduler(settings: timing, now: Date())
+        updateStatusText()
+        let timer = Timer(timeInterval: 1, repeats: true) { _ in
+            Task { @MainActor in
+                DoggoManager.shared.tick()
+            }
+        }
+        timer.tolerance = 0.2
+        // メニューを開いている間も止まらないよう common モードで動かす
+        RunLoop.main.add(timer, forMode: .common)
+        self.timer = timer
     }
 
-    func startTimer() {
+    private func stop() {
         timer?.invalidate()
-        let interval = Self.interval(forFrequency: frequency)
-        timer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { _ in
-            Task { @MainActor in
-                DoggoManager.shared.triggerObstruction()
-            }
+        timer = nil
+        scheduler = nil
+        clearObstruction()
+        updateStatusText()
+    }
+
+    private func tick() {
+        let action = scheduler?.tick(
+            now: Date(), idle: ActivityMonitor.idleSeconds(), busy: ActivityMonitor.busyReason)
+        updateStatusText()
+        switch action {
+        case .appear: showDoggo(.random())
+        case .breakStarted, .breakEnded: showDoggo(.bark)
+        case nil: break
         }
     }
 
-    func triggerObstruction() {
-        guard !isPaused, let breed = selectedBreed,
+    private func updateStatusText() {
+        let text = scheduler.map { Self.statusText($0.status, now: Date()) } ?? "一時停止中"
+        // 変化がないときに画面を更新しない
+        if text != statusText { statusText = text }
+    }
+
+    nonisolated static func statusText(_ status: DoggoScheduler.Status, now: Date) -> String {
+        func remaining(_ date: Date) -> String {
+            let seconds = max(0, date.timeIntervalSince(now))
+            return seconds < 60 ? "1分未満" : "約\(Int((seconds / 60).rounded(.up)))分"
+        }
+        return switch status {
+        case .waiting(let date): "次の犬まで \(remaining(date))"
+        case .onBreak(let date): "休憩中 残り\(remaining(date))"
+        case .away: "離席中のため待機"
+        case .deferred(let reason): "延期中（\(reason.label)）"
+        }
+    }
+
+    private func showDoggo(_ behavior: DoggoBehavior) {
+        guard let breed = selectedBreed,
               let screen = NSScreen.main ?? NSScreen.screens.first else { return }
 
-        let doggo = DoggoObstruction(behavior: .random(), breed: breed, screenSize: screen.frame.size)
+        let doggo = DoggoObstruction(behavior: behavior, breed: breed, screenSize: screen.frame.size)
         overlayWindow.show(doggo, on: screen)
 
         clearTask?.cancel()

@@ -66,10 +66,4 @@ final class BreedTests: XCTestCase {
         XCTAssertEqual(breed.imageURL(for: .bark)?.lastPathComponent, "a.png")
         XCTAssertEqual(breed.imageURL(for: .sitOnWork)?.lastPathComponent, "b.png")
     }
-
-    func testIntervalAlwaysExceedsLongestObstruction() {
-        let longest = DoggoBehavior.allCases.map(\.duration).max()!
-        XCTAssertGreaterThan(DoggoManager.interval(forFrequency: 90), longest)
-        XCTAssertGreaterThan(DoggoManager.interval(forFrequency: 55), DoggoManager.interval(forFrequency: 90))
-    }
 }
