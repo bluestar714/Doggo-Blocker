@@ -1,0 +1,11 @@
+{
+  "name": "コーギー",
+  "order": 20,
+  "bark": "ワンッ！",
+  "facing": "right",
+  "scale": 0.95,
+  "images": {
+    "default": "stand.svg",
+    "sitOnWork": "sleep.svg"
+  }
+}

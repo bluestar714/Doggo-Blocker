@@ -1,0 +1,11 @@
+{
+  "name": "ダックスフンド",
+  "order": 30,
+  "bark": "ワンワン！",
+  "facing": "right",
+  "scale": 1.0,
+  "images": {
+    "default": "stand.svg",
+    "sitOnWork": "sleep.svg"
+  }
+}

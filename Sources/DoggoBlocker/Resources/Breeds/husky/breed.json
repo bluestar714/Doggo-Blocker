@@ -1,0 +1,11 @@
+{
+  "name": "シベリアンハスキー",
+  "order": 50,
+  "bark": "アオーン！",
+  "facing": "right",
+  "scale": 1.2,
+  "images": {
+    "default": "stand.svg",
+    "sitOnWork": "sleep.svg"
+  }
+}

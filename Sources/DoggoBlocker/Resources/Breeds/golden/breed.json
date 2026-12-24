@@ -1,0 +1,11 @@
+{
+  "name": "ゴールデンレトリバー",
+  "order": 60,
+  "bark": "ワン！",
+  "facing": "right",
+  "scale": 1.2,
+  "images": {
+    "default": "stand.svg",
+    "sitOnWork": "sleep.svg"
+  }
+}

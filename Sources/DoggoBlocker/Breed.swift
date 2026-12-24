@@ -1,0 +1,50 @@
+import Foundation
+
+/// 1つの犬種。`Breeds/<id>/breed.json` から読み込む。
+struct Breed: Identifiable, Equatable, Sendable {
+    /// 元の絵や絵文字が向いている方向
+    enum Facing: String, Decodable, Sendable {
+        case left, right, front
+    }
+
+    /// breed.json の内容。`name` 以外は省略できる。
+    struct Manifest: Decodable, Equatable, Sendable {
+        var name: String
+        var order: Int?
+        var emoji: String?
+        var bark: String?
+        var facing: Facing?
+        var scale: Double?
+        /// キーは "default" または `DoggoBehavior` の名前、値は画像ファイル名
+        var images: [String: String]?
+    }
+
+    static let defaultImageKey = "default"
+
+    let id: String
+    let directory: URL
+    let manifest: Manifest
+
+    var name: String { manifest.name }
+    var order: Int { manifest.order ?? 500 }
+    var emoji: String { manifest.emoji ?? "🐕" }
+    var bark: String { manifest.bark ?? "ワン！" }
+    var facing: Facing { manifest.facing ?? .right }
+    var scale: Double { min(max(manifest.scale ?? 1, 0.2), 4) }
+
+    /// 行動専用の画像、なければ default の画像。どちらもなければ nil（絵文字で表示する）。
+    func imageURL(for behavior: DoggoBehavior? = nil) -> URL? {
+        let images = manifest.images ?? [:]
+        let file = behavior.flatMap { images[$0.rawValue] } ?? images[Self.defaultImageKey]
+        return file.map { directory.appendingPathComponent($0) }
+    }
+
+    /// 指定方向へ進むときに左右反転が必要か
+    func needsFlip(movingRight: Bool) -> Bool {
+        switch facing {
+        case .left: movingRight
+        case .right: !movingRight
+        case .front: false
+        }
+    }
+}

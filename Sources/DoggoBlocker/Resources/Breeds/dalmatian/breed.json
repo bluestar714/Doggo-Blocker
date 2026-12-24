@@ -1,0 +1,11 @@
+{
+  "name": "ダルメシアン",
+  "order": 40,
+  "bark": "ワフッ！",
+  "facing": "right",
+  "scale": 1.15,
+  "images": {
+    "default": "stand.svg",
+    "sitOnWork": "sleep.svg"
+  }
+}
