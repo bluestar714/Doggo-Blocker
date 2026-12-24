@@ -1,0 +1,11 @@
+{
+  "name": "柴犬",
+  "order": 10,
+  "bark": "ワン！",
+  "facing": "right",
+  "scale": 1.0,
+  "images": {
+    "default": "stand.svg",
+    "sitOnWork": "sleep.svg"
+  }
+}

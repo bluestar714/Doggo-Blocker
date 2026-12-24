@@ -1,0 +1,11 @@
+{
+  "name": "ヨークシャーテリア",
+  "order": 90,
+  "bark": "キャンキャン！",
+  "facing": "right",
+  "scale": 0.8,
+  "images": {
+    "default": "stand.svg",
+    "sitOnWork": "sleep.svg"
+  }
+}

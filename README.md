@@ -11,7 +11,8 @@
   - 画面を元気いっぱい走り回る
 - **メニューバー常駐** - 簡単に操作可能
 - **設定パネル** - 妨害頻度と犬の種類をカスタマイズ可能
-- **5種類の犬** - 🐕🐕‍🦺🐩🦮🐶 から選択
+- **15種類の犬** - 柴犬・コーギー・ダックスフンド・ダルメシアン・シベリアンハスキー・ゴールデンレトリバー・パグ・トイプードル・ヨークシャーテリア・マルチーズのイラスト10種と、絵文字5種（🐕🐕‍🦺🐩🦮🐶）
+- **犬種を追加可能** - フォルダを置くだけで、再ビルドせずに好きな犬を追加（[犬種の追加](#犬種の追加)）
 
 ## 動作環境
 
@@ -28,7 +29,7 @@
 ```bash
 # 1. リポジトリをクローン
 git clone <repository-url>
-cd testopencode
+cd Doggo-Blocker
 
 # 2. ビルドスクリプトを実行
 ./build-app.sh
@@ -51,11 +52,7 @@ swift build -c release
 ### 方法3: Xcode を使用
 
 ```bash
-# Xcodeプロジェクトを生成
-swift package generate-xcodeproj
-
-# Xcodeで開く
-open DoggoBlocker.xcodeproj
+open -a Xcode Package.swift
 ```
 
 Xcodeで `Cmd + R` でビルド＆実行できます。
@@ -89,28 +86,77 @@ xattr -cr /Applications/DoggoBlocker.app
 起動後、メニューバーに 🐾 アイコンが表示されます。クリックしてメニューを開き、以下の操作が可能です：
 
 - **設定** - 妨害頻度と犬の種類を変更
-- **一時停止** - 妨害を一時的に停止
+- **一時停止 / 再開** - 妨害を一時的に停止・再開
 - **終了** - アプリを終了
 
 ### 設定項目
 
-- **妨害頻度** (10% - 90%): 高いほど犬が頻繁に現れます
-- **犬の種類**: 5種類の中から好みの犬を選択
+- **妨害頻度** (10% - 90%): 高いほど犬が頻繁に現れます（約50秒〜10秒ごと）
+- **犬の種類**: 一覧から好みの犬を選択
+
+設定は自動で保存されます。
+
+## 犬種の追加
+
+1. 設定画面の **「犬種フォルダを開く」** を押す（`~/Library/Application Support/DoggoBlocker/Breeds/`）
+2. 犬種ごとのフォルダを作り、`breed.json` と画像を入れる
+3. 設定画面の **「再読み込み」** を押す
+
+```
+Breeds/
+└── my-dog/          # フォルダ名が犬種のID
+    ├── breed.json
+    ├── stand.png
+    └── sleep.png
+```
+
+```json
+{
+  "name": "うちの犬",
+  "order": 100,
+  "bark": "ワン！",
+  "facing": "right",
+  "scale": 1.0,
+  "images": {
+    "default": "stand.png",
+    "sitOnWork": "sleep.png"
+  }
+}
+```
+
+| キー | 必須 | 説明 |
+| --- | --- | --- |
+| `name` | ✓ | 表示名 |
+| `order` | | 一覧での並び順（小さいほど先、既定 500） |
+| `emoji` | | 画像がないときに表示する絵文字（既定 🐕） |
+| `bark` | | 吠えたときのセリフ（既定「ワン！」） |
+| `facing` | | 元の画像が向いている方向 `left` / `right` / `front`（既定 `right`）。`front` は左右反転しません |
+| `scale` | | 表示サイズの倍率（0.2〜4、既定 1） |
+| `images` | | `default` と、行動ごとの画像 `walkAcross` / `sitOnWork` / `bark` / `playfulZoom`。未指定の行動は `default` を使用 |
+
+画像は背景が透明の PNG や SVG を推奨します。同梱の犬種と同じIDのフォルダを置くと、同梱版を上書きします。
+
+アプリに同梱する場合は `Sources/DoggoBlocker/Resources/Breeds/` に同じ形式で追加し、`swift test` で確認してから再ビルドしてください。
 
 ## プロジェクト構成
 
 ```
-testopencode/
+Doggo-Blocker/
 ├── Package.swift                    # Swift Package Manager設定
 ├── Info.plist                       # アプリバンドル情報
 ├── build-app.sh                     # アプリビルドスクリプト
-├── README.md                        # このファイル
-├── Sources/
-│   └── DoggoBlocker/
-│       ├── DoggoBlockerApp.swift   # アプリ本体
-│       └── Resources/               # リソース用ディレクトリ
-├── build/                           # ビルド生成物（.appバンドル）
-└── .build/                          # Swiftビルドキャッシュ
+├── Sources/DoggoBlocker/
+│   ├── DoggoBlockerApp.swift        # エントリポイントとメニュー
+│   ├── DoggoManager.swift           # 出現タイミングと設定の保存
+│   ├── DoggoObstruction.swift       # 妨害パターン
+│   ├── OverlayWindow.swift          # 透明ウィンドウ
+│   ├── DoggoOverlayView.swift       # アニメーション
+│   ├── SettingsView.swift           # 設定画面
+│   ├── Breed.swift                  # 犬種の定義
+│   ├── BreedStore.swift             # 犬種の読み込み
+│   ├── BreedImageView.swift         # 犬種の画像表示
+│   └── Resources/Breeds/            # 同梱の犬種（1犬種1フォルダ）
+└── Tests/DoggoBlockerTests/         # テスト
 ```
 
 ## 開発者向け情報

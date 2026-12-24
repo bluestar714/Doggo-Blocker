@@ -13,9 +13,11 @@ let package = Package(
         .executableTarget(
             name: "DoggoBlocker",
             path: "Sources/DoggoBlocker",
+            resources: [.copy("Resources/Breeds")],
             linkerSettings: [
                 .linkedFramework("AppKit"),
                 .linkedFramework("SwiftUI"),
-            ])
+            ]),
+        .testTarget(name: "DoggoBlockerTests", dependencies: ["DoggoBlocker"]),
     ]
 )

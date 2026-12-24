@@ -1,0 +1,11 @@
+{
+  "name": "パグ",
+  "order": 70,
+  "bark": "ブヒッ！",
+  "facing": "right",
+  "scale": 0.85,
+  "images": {
+    "default": "stand.svg",
+    "sitOnWork": "sleep.svg"
+  }
+}

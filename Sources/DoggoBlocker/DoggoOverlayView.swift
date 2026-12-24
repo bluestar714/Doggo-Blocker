@@ -1,0 +1,101 @@
+import SwiftUI
+
+struct DoggoOverlayView: View {
+    let doggo: DoggoObstruction
+
+    private static let baseHeight: CGFloat = 130
+
+    @State private var position: CGPoint
+    @State private var movingRight: Bool
+    @State private var scale: CGFloat = 1
+    @State private var rotation: Double = 0
+    @State private var showingBark = false
+
+    init(doggo: DoggoObstruction) {
+        self.doggo = doggo
+        _position = State(initialValue: doggo.start)
+        _movingRight = State(initialValue: doggo.movingRight)
+    }
+
+    var body: some View {
+        dog
+            .overlay(alignment: .top) { caption }
+            .position(position)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .ignoresSafeArea()
+            .task { await animate() }
+    }
+
+    private var dog: some View {
+        BreedImageView(
+            breed: doggo.breed,
+            behavior: doggo.behavior,
+            height: Self.baseHeight * doggo.breed.scale
+        )
+        .scaleEffect(x: doggo.breed.needsFlip(movingRight: movingRight) ? -1 : 1, y: 1)
+        // 向きは補間せず即座に切り替える
+        .animation(nil, value: movingRight)
+        .scaleEffect(scale)
+        .rotationEffect(.degrees(rotation))
+        .shadow(color: .black.opacity(0.3), radius: 5, x: 0, y: 5)
+    }
+
+    @ViewBuilder private var caption: some View {
+        switch doggo.behavior {
+        case .sitOnWork:
+            Text("Zzz...")
+                .font(.title2)
+                .foregroundStyle(.yellow)
+                .shadow(radius: 2)
+                .fixedSize()
+        case .bark where showingBark:
+            Text(doggo.breed.bark)
+                .font(.title.bold())
+                .foregroundStyle(.orange)
+                .shadow(radius: 2)
+                .fixedSize()
+                .offset(x: movingRight ? 60 : -60, y: -40)
+        default:
+            EmptyView()
+        }
+    }
+
+    // ビューが消えると .task ごとキャンセルされる
+    private func animate() async {
+        switch doggo.behavior {
+        case .walkAcross:
+            let margin = DoggoObstruction.offscreenMargin
+            withAnimation(.linear(duration: doggo.behavior.duration)) {
+                position.x = doggo.movingRight ? doggo.screenSize.width + margin : -margin
+            }
+
+        case .sitOnWork:
+            withAnimation(.easeOut(duration: 0.5)) { scale = 1.2 }
+            withAnimation(.easeInOut(duration: 1).repeatForever(autoreverses: true)) { rotation = 5 }
+
+        case .bark:
+            withAnimation(.easeInOut(duration: 0.3).repeatCount(4, autoreverses: true)) { scale = 1.3 }
+            for visible in [true, false, true] {
+                showingBark = visible
+                guard await pause(0.6) else { return }
+            }
+
+        case .playfulZoom:
+            let points: [(x: Double, y: Double)] = [(0.2, 0.3), (0.8, 0.3), (0.5, 0.7), (0.2, 0.7), (0.8, 0.5)]
+            for point in points {
+                let target = CGPoint(x: doggo.screenSize.width * point.x, y: doggo.screenSize.height * point.y)
+                movingRight = target.x >= position.x
+                withAnimation(.easeInOut(duration: 0.8)) {
+                    position = target
+                    rotation = .random(in: -20...20)
+                    scale = .random(in: 0.8...1.3)
+                }
+                guard await pause(0.8) else { return }
+            }
+        }
+    }
+
+    private func pause(_ seconds: Double) async -> Bool {
+        (try? await Task.sleep(for: .seconds(seconds))) != nil
+    }
+}

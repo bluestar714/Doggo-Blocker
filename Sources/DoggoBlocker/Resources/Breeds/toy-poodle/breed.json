@@ -1,0 +1,11 @@
+{
+  "name": "トイプードル",
+  "order": 80,
+  "bark": "キャン！",
+  "facing": "right",
+  "scale": 0.85,
+  "images": {
+    "default": "stand.svg",
+    "sitOnWork": "sleep.svg"
+  }
+}
