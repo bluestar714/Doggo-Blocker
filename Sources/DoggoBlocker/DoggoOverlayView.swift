@@ -3,8 +3,6 @@ import SwiftUI
 struct DoggoOverlayView: View {
     let doggo: DoggoObstruction
 
-    private static let baseHeight: CGFloat = 130
-
     private let height: CGFloat
     private let frames: [NSImage]
     @State private var startDate = Date()
@@ -17,7 +15,7 @@ struct DoggoOverlayView: View {
 
     init(doggo: DoggoObstruction) {
         self.doggo = doggo
-        height = Self.baseHeight * doggo.breed.scale
+        height = doggo.height
         frames = doggo.breed.loadFrames(for: doggo.behavior, height: height)
         _position = State(initialValue: doggo.start)
         _movingRight = State(initialValue: doggo.movingRight)
@@ -53,17 +51,17 @@ struct DoggoOverlayView: View {
         switch doggo.behavior {
         case .sitOnWork:
             Text("Zzz...")
-                .font(.title2)
+                .font(.system(size: 17 * doggo.sizeScale))
                 .foregroundStyle(.yellow)
                 .shadow(radius: 2)
                 .fixedSize()
         case .bark where showingBark:
             Text(doggo.breed.bark)
-                .font(.title.bold())
+                .font(.system(size: 22 * doggo.sizeScale, weight: .bold))
                 .foregroundStyle(.orange)
                 .shadow(radius: 2)
                 .fixedSize()
-                .offset(x: movingRight ? 60 : -60, y: -40)
+                .offset(x: (movingRight ? 60 : -60) * doggo.sizeScale, y: -40 * doggo.sizeScale)
         default:
             EmptyView()
         }
@@ -73,7 +71,7 @@ struct DoggoOverlayView: View {
     private func animate() async {
         switch doggo.behavior {
         case .walkAcross:
-            let margin = DoggoObstruction.offscreenMargin
+            let margin = doggo.offscreenMargin
             withAnimation(.linear(duration: doggo.behavior.duration)) {
                 position.x = doggo.movingRight ? doggo.screenSize.width + margin : -margin
             }

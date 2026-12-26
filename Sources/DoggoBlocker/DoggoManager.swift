@@ -22,7 +22,13 @@ final class DoggoManager: ObservableObject {
         didSet { defaults.set(breedID, forKey: Keys.breedID) }
     }
 
+    /// 犬のサイズ（%）
+    @Published var dogSize: Double {
+        didSet { defaults.set(dogSize, forKey: Keys.dogSize) }
+    }
+
     private enum Keys {
+        static let dogSize = "dogSize"
         static let breedID = "breedID"
     }
 
@@ -35,6 +41,8 @@ final class DoggoManager: ObservableObject {
 
     private init() {
         timing = TimingSettings(defaults: defaults)
+        let size = defaults.object(forKey: Keys.dogSize) as? Double ?? DoggoObstruction.defaultSize
+        dogSize = min(max(size, DoggoObstruction.sizeRange.lowerBound), DoggoObstruction.sizeRange.upperBound)
         breedID = defaults.string(forKey: Keys.breedID) ?? Self.defaultBreedID
     }
 
@@ -97,11 +105,16 @@ final class DoggoManager: ObservableObject {
         }
     }
 
+    /// 設定を確かめるため、すぐに犬を出す
+    func preview() {
+        showDoggo(.bark)
+    }
+
     private func showDoggo(_ behavior: DoggoBehavior) {
         guard let breed = selectedBreed,
               let screen = NSScreen.main ?? NSScreen.screens.first else { return }
 
-        let doggo = DoggoObstruction(behavior: behavior, breed: breed, screenSize: screen.frame.size)
+        let doggo = DoggoObstruction(behavior: behavior, breed: breed, screenSize: screen.frame.size, size: dogSize)
         overlayWindow.show(doggo, on: screen)
 
         clearTask?.cancel()
