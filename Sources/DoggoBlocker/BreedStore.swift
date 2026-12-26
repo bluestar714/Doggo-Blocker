@@ -19,7 +19,12 @@ final class BreedStore: ObservableObject {
            FileManager.default.fileExists(atPath: url.path) {
             return url
         }
+        #if SWIFT_PACKAGE
         return Bundle.module.bundleURL.resolvingBreedsDirectory()
+        #else
+        // Xcode のビルドには Bundle.module がない。必ず .app に同梱されるので通常ここには来ない
+        return Bundle.main.bundleURL.appendingPathComponent("Contents/Resources/Breeds", isDirectory: true)
+        #endif
     }
 
     init() {
@@ -69,6 +74,7 @@ final class BreedStore: ObservableObject {
     }
 }
 
+#if SWIFT_PACKAGE
 private extension URL {
     /// SwiftPM のバンドルは構成により直下か Contents/Resources にリソースを置く
     func resolvingBreedsDirectory() -> URL {
@@ -77,3 +83,4 @@ private extension URL {
             ? nested : appendingPathComponent("Breeds", isDirectory: true)
     }
 }
+#endif

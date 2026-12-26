@@ -1,0 +1,19 @@
+// App Store 版の共通設定。バージョンはここで管理する。
+PRODUCT_NAME = DoggoBlocker
+PRODUCT_BUNDLE_IDENTIFIER = com.doggo.DoggoBlocker
+MARKETING_VERSION = 1.0.0
+// アップロードのたびに増やす
+CURRENT_PROJECT_VERSION = 1
+
+SDKROOT = macosx
+MACOSX_DEPLOYMENT_TARGET = 14.0
+SWIFT_VERSION = 6.0
+INFOPLIST_FILE = AppStore/Info.plist
+CODE_SIGN_ENTITLEMENTS = AppStore/DoggoBlocker.entitlements
+CODE_SIGN_STYLE = Automatic
+ENABLE_HARDENED_RUNTIME = YES
+ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon
+ALWAYS_SEARCH_USER_PATHS = NO
+
+// DEVELOPMENT_TEAM などの個人の設定（git には入れない）。上の値も上書きできる
+#include? "Local.xcconfig"

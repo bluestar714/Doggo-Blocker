@@ -3,6 +3,10 @@
 build/
 DerivedData/
 *.xcodeproj/
+# App Store 用のプロジェクトは管理する
+!/DoggoBlocker.xcodeproj/
+/DoggoBlocker.xcodeproj/project.xcworkspace/
+/AppStore/Local.xcconfig
 *.xcworkspace/
 xcuserdata/
 
