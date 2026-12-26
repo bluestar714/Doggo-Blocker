@@ -15,8 +15,28 @@ struct Breed: Identifiable, Equatable, Sendable {
         var bark: String?
         var facing: Facing?
         var scale: Double?
-        /// キーは "default" または `DoggoBehavior` の名前、値は画像ファイル名
-        var images: [String: String]?
+        /// キーは "default" または `DoggoBehavior` の名前
+        var images: [String: Frames]?
+        /// 1秒あたりのコマ数。キーは `images` と同じ
+        var fps: [String: Double]?
+    }
+
+    /// 画像ファイル名。JSON では1枚なら文字列、アニメーションなら配列で書く。
+    struct Frames: Decodable, Equatable, Sendable, ExpressibleByArrayLiteral {
+        let files: [String]
+
+        init(arrayLiteral files: String...) {
+            self.files = files
+        }
+
+        init(from decoder: Decoder) throws {
+            let container = try decoder.singleValueContainer()
+            if let file = try? container.decode(String.self) {
+                files = [file]
+            } else {
+                files = try container.decode([String].self)
+            }
+        }
     }
 
     static let defaultImageKey = "default"
@@ -32,11 +52,16 @@ struct Breed: Identifiable, Equatable, Sendable {
     var facing: Facing { manifest.facing ?? .right }
     var scale: Double { min(max(manifest.scale ?? 1, 0.2), 4) }
 
-    /// 行動専用の画像、なければ default の画像。どちらもなければ nil（絵文字で表示する）。
-    func imageURL(for behavior: DoggoBehavior? = nil) -> URL? {
+    /// 行動専用の画像、なければ default の画像。どちらもなければ空（絵文字で表示する）。
+    func imageURLs(for behavior: DoggoBehavior? = nil) -> [URL] {
         let images = manifest.images ?? [:]
-        let file = behavior.flatMap { images[$0.rawValue] } ?? images[Self.defaultImageKey]
-        return file.map { directory.appendingPathComponent($0) }
+        let frames = behavior.flatMap { images[$0.rawValue] } ?? images[Self.defaultImageKey]
+        return (frames?.files ?? []).map { directory.appendingPathComponent($0) }
+    }
+
+    func framesPerSecond(for behavior: DoggoBehavior) -> Double {
+        let fps = manifest.fps ?? [:]
+        return min(max(fps[behavior.rawValue] ?? fps[Self.defaultImageKey] ?? 8, 0.5), 30)
     }
 
     /// 指定方向へ進むときに左右反転が必要か

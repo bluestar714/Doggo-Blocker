@@ -1,17 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="200" height="160" viewBox="0 0 200 160">
 <path d="M64 82 L54 60" fill="none" stroke="#a9683c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
 <ellipse cx="52.0" cy="54.0" rx="11.0" ry="11.0" fill="#a9683c" />
-<rect x="72.0" y="102.0" width="15.0" height="50.0" rx="7.0" fill="#a9683c"/>
-<rect x="72" y="102" width="15" height="50" rx="7" fill="#000" fill-opacity="0.18"/>
+<rect x="72.0" y="102.0" width="15.0" height="50.0" rx="7.0" fill="#a9683c" />
+<rect x="72.0" y="102.0" width="15.0" height="50.0" rx="7.0" fill="#000" fill-opacity="0.18"/>
 <ellipse cx="79.5" cy="143.0" rx="11.0" ry="9.0" fill="#a9683c" />
-<rect x="106.0" y="102.0" width="15.0" height="50.0" rx="7.0" fill="#a9683c"/>
-<rect x="106" y="102" width="15" height="50" rx="7" fill="#000" fill-opacity="0.18"/>
+<rect x="106.0" y="102.0" width="15.0" height="50.0" rx="7.0" fill="#a9683c" />
+<rect x="106.0" y="102.0" width="15.0" height="50.0" rx="7.0" fill="#000" fill-opacity="0.18"/>
 <ellipse cx="113.5" cy="143.0" rx="11.0" ry="9.0" fill="#a9683c" />
-<rect x="59.0" y="102.0" width="15.0" height="50.0" rx="7.0" fill="#a9683c"/>
+<rect x="59.0" y="102.0" width="15.0" height="50.0" rx="7.0" fill="#a9683c" />
 <ellipse cx="66.5" cy="143.0" rx="11.0" ry="9.0" fill="#a9683c" />
-<rect x="93.0" y="102.0" width="15.0" height="50.0" rx="7.0" fill="#a9683c"/>
+<rect x="93.0" y="102.0" width="15.0" height="50.0" rx="7.0" fill="#a9683c" />
 <ellipse cx="100.5" cy="143.0" rx="11.0" ry="9.0" fill="#a9683c" />
-<rect x="56.0" y="74.0" width="64.0" height="42.0" rx="20.2" fill="#a9683c"/>
+<rect x="56.0" y="74.0" width="64.0" height="42.0" rx="20.2" fill="#a9683c" />
 <path d="M106 92 L124 72" fill="none" stroke="#a9683c" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
 <ellipse cx="128.0" cy="66.0" rx="25.0" ry="23.8" fill="#a9683c" />
 <ellipse cx="116.0" cy="46.0" rx="12.0" ry="12.0" fill="#a9683c" />

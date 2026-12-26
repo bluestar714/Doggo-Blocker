@@ -15,6 +15,14 @@ enum DoggoBehavior: String, CaseIterable, Sendable {
         }
     }
 
+    /// 画面上を移動する行動か
+    var isMoving: Bool {
+        switch self {
+        case .walkAcross, .playfulZoom: true
+        case .sitOnWork, .bark: false
+        }
+    }
+
     static func random() -> DoggoBehavior {
         switch Int.random(in: 1...10) {
         case ...3: .walkAcross

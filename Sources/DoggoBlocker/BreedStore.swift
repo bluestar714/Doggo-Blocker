@@ -52,7 +52,7 @@ final class BreedStore: ObservableObject {
                 do {
                     let manifest = try JSONDecoder().decode(
                         Breed.Manifest.self, from: Data(contentsOf: manifestURL))
-                    let missing = (manifest.images ?? [:]).values.sorted().filter {
+                    let missing = Set((manifest.images ?? [:]).values.flatMap(\.files)).sorted().filter {
                         !fileManager.fileExists(atPath: folder.appendingPathComponent($0).path)
                     }
                     guard missing.isEmpty else {

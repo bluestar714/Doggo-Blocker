@@ -5,6 +5,10 @@ struct DoggoOverlayView: View {
 
     private static let baseHeight: CGFloat = 130
 
+    private let height: CGFloat
+    private let frames: [NSImage]
+    @State private var startDate = Date()
+
     @State private var position: CGPoint
     @State private var movingRight: Bool
     @State private var scale: CGFloat = 1
@@ -13,6 +17,8 @@ struct DoggoOverlayView: View {
 
     init(doggo: DoggoObstruction) {
         self.doggo = doggo
+        height = Self.baseHeight * doggo.breed.scale
+        frames = doggo.breed.loadFrames(for: doggo.behavior, height: height)
         _position = State(initialValue: doggo.start)
         _movingRight = State(initialValue: doggo.movingRight)
     }
@@ -27,10 +33,13 @@ struct DoggoOverlayView: View {
     }
 
     private var dog: some View {
-        BreedImageView(
-            breed: doggo.breed,
-            behavior: doggo.behavior,
-            height: Self.baseHeight * doggo.breed.scale
+        AnimatedBreedView(
+            frames: frames,
+            emoji: doggo.breed.emoji,
+            height: height,
+            framesPerSecond: doggo.breed.framesPerSecond(for: doggo.behavior),
+            isMoving: doggo.behavior.isMoving,
+            start: startDate
         )
         .scaleEffect(x: doggo.breed.needsFlip(movingRight: movingRight) ? -1 : 1, y: 1)
         // 向きは補間せず即座に切り替える

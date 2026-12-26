@@ -37,7 +37,8 @@ final class BreedTests: XCTestCase {
             let images = breed.manifest.images ?? [:]
             XCTAssertTrue(Set(images.keys).isSubset(of: behaviors), breed.id)
             XCTAssertFalse(images.isEmpty && breed.manifest.emoji == nil, breed.id)
-            for file in images.values {
+            XCTAssertTrue(Set((breed.manifest.fps ?? [:]).keys).isSubset(of: behaviors), breed.id)
+            for file in images.values.flatMap(\.files) {
                 XCTAssertNotNil(NSImage(contentsOf: breed.directory.appendingPathComponent(file)), "\(breed.id)/\(file)")
             }
         }
@@ -62,8 +63,26 @@ final class BreedTests: XCTestCase {
 
     func testImageFallsBackToDefault() {
         let breed = Breed(id: "x", directory: root, manifest: .init(
-            name: "x", images: ["default": "a.png", "sitOnWork": "b.png"]))
-        XCTAssertEqual(breed.imageURL(for: .bark)?.lastPathComponent, "a.png")
-        XCTAssertEqual(breed.imageURL(for: .sitOnWork)?.lastPathComponent, "b.png")
+            name: "x", images: ["default": ["a.png"], "sitOnWork": ["b.png"]]))
+        XCTAssertEqual(breed.imageURLs(for: .bark).map(\.lastPathComponent), ["a.png"])
+        XCTAssertEqual(breed.imageURLs(for: .sitOnWork).map(\.lastPathComponent), ["b.png"])
+    }
+
+    func testImagesAcceptSingleFileOrFrames() throws {
+        let json = #"{"name":"x","images":{"default":"a.png","walkAcross":["1.png","2.png"]},"fps":{"walkAcross":12}}"#
+        let breed = Breed(id: "x", directory: root, manifest: try JSONDecoder().decode(
+            Breed.Manifest.self, from: Data(json.utf8)))
+        XCTAssertEqual(breed.imageURLs().map(\.lastPathComponent), ["a.png"])
+        XCTAssertEqual(breed.imageURLs(for: .walkAcross).map(\.lastPathComponent), ["1.png", "2.png"])
+        XCTAssertEqual(breed.framesPerSecond(for: .walkAcross), 12)
+        XCTAssertEqual(breed.framesPerSecond(for: .bark), 8)
+    }
+
+    func testFrameIndexAdvancesAndLoops() {
+        let fps = 16.0
+        let indices = (0..<20).map {
+            AnimatedBreedView.frameIndex(elapsed: Double($0) / fps, framesPerSecond: fps, count: 8)
+        }
+        XCTAssertEqual(indices, (0..<20).map { $0 % 8 })
     }
 }

@@ -6,6 +6,10 @@
   "scale": 1.2,
   "images": {
     "default": "stand.svg",
-    "sitOnWork": "sleep.svg"
-  }
+    "walkAcross": ["walk-1.svg", "walk-2.svg", "walk-3.svg", "walk-4.svg", "walk-5.svg", "walk-6.svg", "walk-7.svg", "walk-8.svg"],
+    "playfulZoom": ["run-1.svg", "run-2.svg", "run-3.svg", "run-4.svg", "run-5.svg", "run-6.svg"],
+    "bark": ["bark-1.svg", "bark-2.svg"],
+    "sitOnWork": ["sleep-1.svg", "sleep-2.svg", "sleep-3.svg", "sleep-2.svg"]
+  },
+  "fps": { "walkAcross": 16, "playfulZoom": 14, "bark": 1.6667, "sitOnWork": 2 }
 }

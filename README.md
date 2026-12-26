@@ -5,7 +5,7 @@
 ## 機能
 
 - **4種類の妨害パターン**
-  - 画面の横を歩いていく
+  - 足を動かして画面を横切る
   - 作業スペースの中央で居眠りする（Zzz...）
   - 「ワン！」と吠える
   - 画面を元気いっぱい走り回る
@@ -115,7 +115,9 @@ Breeds/
 └── my-dog/          # フォルダ名が犬種のID
     ├── breed.json
     ├── stand.png
-    └── sleep.png
+    ├── sleep.png
+    ├── walk-1.png   # コマを並べるとアニメーションになる
+    └── walk-2.png
 ```
 
 ```json
@@ -127,8 +129,10 @@ Breeds/
   "scale": 1.0,
   "images": {
     "default": "stand.png",
-    "sitOnWork": "sleep.png"
-  }
+    "sitOnWork": "sleep.png",
+    "walkAcross": ["walk-1.png", "walk-2.png"]
+  },
+  "fps": { "walkAcross": 8 }
 }
 ```
 
@@ -140,11 +144,12 @@ Breeds/
 | `bark` | | 吠えたときのセリフ（既定「ワン！」） |
 | `facing` | | 元の画像が向いている方向 `left` / `right` / `front`（既定 `right`）。`front` は左右反転しません |
 | `scale` | | 表示サイズの倍率（0.2〜4、既定 1） |
-| `images` | | `default` と、行動ごとの画像 `walkAcross` / `sitOnWork` / `bark` / `playfulZoom`。未指定の行動は `default` を使用 |
+| `images` | | `default` と、行動ごとの画像 `walkAcross` / `sitOnWork` / `bark` / `playfulZoom`。未指定の行動は `default` を使用。ファイル名を配列で並べると、順に切り替わるアニメーションになります |
+| `fps` | | 行動ごとの1秒あたりのコマ数（0.5〜30、既定 8） |
 
-画像は背景が透明の PNG や SVG を推奨します。同梱の犬種と同じIDのフォルダを置くと、同梱版を上書きします。
+画像は背景が透明の PNG や SVG を推奨します。コマはすべて同じ大きさにしてください。移動中の画像が1枚だけの犬は、全体が弾むように動きます。同梱の犬種と同じIDのフォルダを置くと、同梱版を上書きします。
 
-アプリに同梱する場合は `Sources/DoggoBlocker/Resources/Breeds/` に同じ形式で追加し、`swift test` で確認してから再ビルドしてください。
+アプリに同梱する場合は `Sources/DoggoBlocker/Resources/Breeds/` に同じ形式で追加し、`swift test` で確認してから再ビルドしてください。同梱のイラストは `python3 Scripts/generate-breeds.py` で描き出しています。
 
 ## プロジェクト構成
 
@@ -153,6 +158,7 @@ Doggo-Blocker/
 ├── Package.swift                    # Swift Package Manager設定
 ├── Info.plist                       # アプリバンドル情報
 ├── build-app.sh                     # アプリビルドスクリプト
+├── Scripts/generate-breeds.py       # 同梱イラストの描き出し
 ├── Sources/DoggoBlocker/
 │   ├── DoggoBlockerApp.swift        # エントリポイントとメニュー
 │   ├── DoggoManager.swift           # 全体の制御

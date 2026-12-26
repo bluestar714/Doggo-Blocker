@@ -1,16 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="200" height="160" viewBox="0 0 200 160">
 <path d="M54 66 Q28 58 8 40 Q6 78 50 86 Z" fill="#e3b05f" />
-<rect x="58.0" y="98.0" width="15.0" height="54.0" rx="7.0" fill="#e3b05f"/>
-<rect x="58" y="98" width="15" height="54" rx="7" fill="#000" fill-opacity="0.18"/>
-<rect x="58.0" y="140.0" width="15.0" height="12.0" rx="6.0" fill="#f3d397"/>
-<rect x="112.0" y="98.0" width="15.0" height="54.0" rx="7.0" fill="#e3b05f"/>
-<rect x="112" y="98" width="15" height="54" rx="7" fill="#000" fill-opacity="0.18"/>
-<rect x="112.0" y="140.0" width="15.0" height="12.0" rx="6.0" fill="#f3d397"/>
-<rect x="45.0" y="98.0" width="15.0" height="54.0" rx="7.0" fill="#e3b05f"/>
-<rect x="45.0" y="140.0" width="15.0" height="12.0" rx="6.0" fill="#f3d397"/>
-<rect x="99.0" y="98.0" width="15.0" height="54.0" rx="7.0" fill="#e3b05f"/>
-<rect x="99.0" y="140.0" width="15.0" height="12.0" rx="6.0" fill="#f3d397"/>
-<rect x="42.0" y="62.0" width="84.0" height="50.0" rx="24.0" fill="#e3b05f"/>
+<rect x="58.0" y="98.0" width="15.0" height="54.0" rx="7.0" fill="#e3b05f" />
+<rect x="58.0" y="98.0" width="15.0" height="54.0" rx="7.0" fill="#000" fill-opacity="0.18"/>
+<rect x="58.0" y="140.0" width="15.0" height="12.0" rx="6.0" fill="#f3d397" />
+<rect x="112.0" y="98.0" width="15.0" height="54.0" rx="7.0" fill="#e3b05f" />
+<rect x="112.0" y="98.0" width="15.0" height="54.0" rx="7.0" fill="#000" fill-opacity="0.18"/>
+<rect x="112.0" y="140.0" width="15.0" height="12.0" rx="6.0" fill="#f3d397" />
+<rect x="45.0" y="98.0" width="15.0" height="54.0" rx="7.0" fill="#e3b05f" />
+<rect x="45.0" y="140.0" width="15.0" height="12.0" rx="6.0" fill="#f3d397" />
+<rect x="99.0" y="98.0" width="15.0" height="54.0" rx="7.0" fill="#e3b05f" />
+<rect x="99.0" y="140.0" width="15.0" height="12.0" rx="6.0" fill="#f3d397" />
+<rect x="42.0" y="62.0" width="84.0" height="50.0" rx="24.0" fill="#e3b05f" />
 <ellipse cx="90.0" cy="106.0" rx="28.6" ry="6.0" fill="#f3d397" />
 <ellipse cx="117.0" cy="89.5" rx="12.0" ry="18.0" fill="#f3d397" />
 <path d="M112 80 L130 60" fill="none" stroke="#e3b05f" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
