@@ -4,6 +4,9 @@ import AppKit
 struct SettingsView: View {
     static let windowID = "settings"
 
+    private static let privacyPolicyURL = URL(
+        string: "https://github.com/bluestar714/Doggo-Blocker/blob/main/PRIVACY.md")!
+
     @ObservedObject private var manager = DoggoManager.shared
     @ObservedObject private var store = BreedStore.shared
     @Environment(\.dismissWindow) private var dismissWindow
@@ -30,6 +33,9 @@ struct SettingsView: View {
                 HStack {
                     Button("犬種フォルダを開く", action: openUserFolder)
                     Button("再読み込み") { store.reload() }
+                    Spacer()
+                    Link("プライバシーポリシー", destination: Self.privacyPolicyURL)
+                        .font(.caption)
                 }
                 .controlSize(.small)
                 ForEach(store.errors + [folderError].compactMap { $0 }, id: \.self) { message in

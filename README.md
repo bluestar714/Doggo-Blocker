@@ -59,6 +59,10 @@ open -a Xcode Package.swift
 
 Xcodeで `Cmd + R` でビルド＆実行できます。
 
+### Mac App Store 版
+
+`DoggoBlocker.xcodeproj` でサンドボックス対応の App Store 版をビルドします。提出手順は [AppStore/README.md](AppStore/README.md) を参照してください。
+
 ## インストールと起動
 
 ### アプリとしてインストール
@@ -207,6 +211,10 @@ rm -rf build
 # 再ビルド
 ./build-app.sh
 ```
+
+## プライバシー
+
+データの収集や送信は行いません。詳しくは [PRIVACY.md](PRIVACY.md) を参照してください。
 
 ## ライセンス
 
