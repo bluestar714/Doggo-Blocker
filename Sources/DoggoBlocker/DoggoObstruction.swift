@@ -35,35 +35,51 @@ enum DoggoBehavior: String, CaseIterable, Sendable {
 
 /// 1回分の妨害。座標は画面左上を原点とする。
 struct DoggoObstruction {
-    /// 画面外に完全に隠れるための余白
-    static let offscreenMargin: Double = 200
+    /// 設定で選べるサイズ（%）
+    static let sizeRange: ClosedRange<Double> = 50...300
+    static let defaultSize: Double = 100
+    private static let baseHeight: Double = 130
 
     let behavior: DoggoBehavior
     let breed: Breed
     let screenSize: CGSize
+    /// 設定によるサイズの倍率（1 が標準）
+    let sizeScale: Double
     let start: CGPoint
     let movingRight: Bool
 
-    init(behavior: DoggoBehavior, breed: Breed, screenSize: CGSize) {
+    /// 犬の表示の高さ
+    let height: Double
+    /// 画面外に完全に隠れるための余白
+    let offscreenMargin: Double
+
+    /// - Parameter size: 設定のサイズ（%）
+    init(behavior: DoggoBehavior, breed: Breed, screenSize: CGSize, size: Double = defaultSize) {
         self.behavior = behavior
         self.breed = breed
         self.screenSize = screenSize
+        sizeScale = size / 100
+        height = Self.baseHeight * breed.scale * sizeScale
+        offscreenMargin = max(200, height)
         movingRight = Bool.random()
 
+        // 大きな犬でも左右が切れにくい範囲（同梱の絵の幅は高さの 1.25 倍）
+        let inset = min(max(screenSize.width * 0.15, height * 0.625), screenSize.width / 2)
+        let visibleX = inset...(screenSize.width - inset)
         let x: Double
         let yRange: ClosedRange<Double>
         switch behavior {
         case .walkAcross:
-            x = movingRight ? -Self.offscreenMargin : screenSize.width + Self.offscreenMargin
+            x = movingRight ? -offscreenMargin : screenSize.width + offscreenMargin
             yRange = 0.3...0.7
         case .sitOnWork:
-            x = .random(in: 0.15...0.85) * screenSize.width
+            x = .random(in: visibleX)
             yRange = 0.4...0.6
         case .bark:
-            x = .random(in: 0.15...0.85) * screenSize.width
+            x = .random(in: visibleX)
             yRange = 0.5...0.8
         case .playfulZoom:
-            x = .random(in: 0.15...0.85) * screenSize.width
+            x = .random(in: visibleX)
             yRange = 0.3...0.7
         }
         start = CGPoint(x: x, y: .random(in: yRange) * screenSize.height)

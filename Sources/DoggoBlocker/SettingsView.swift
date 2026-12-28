@@ -4,6 +4,9 @@ import AppKit
 struct SettingsView: View {
     static let windowID = "settings"
 
+    private static let privacyPolicyURL = URL(
+        string: "https://github.com/bluestar714/Doggo-Blocker/blob/main/PRIVACY.md")!
+
     @ObservedObject private var manager = DoggoManager.shared
     @ObservedObject private var store = BreedStore.shared
     @Environment(\.dismissWindow) private var dismissWindow
@@ -19,6 +22,8 @@ struct SettingsView: View {
 
             timingSection
 
+            sizeSection
+
             VStack(alignment: .leading, spacing: 8) {
                 Text("犬の種類")
                     .font(.subheadline)
@@ -30,6 +35,9 @@ struct SettingsView: View {
                 HStack {
                     Button("犬種フォルダを開く", action: openUserFolder)
                     Button("再読み込み") { store.reload() }
+                    Spacer()
+                    Link("プライバシーポリシー", destination: Self.privacyPolicyURL)
+                        .font(.caption)
                 }
                 .controlSize(.small)
                 ForEach(store.errors + [folderError].compactMap { $0 }, id: \.self) { message in
@@ -44,7 +52,7 @@ struct SettingsView: View {
                 .frame(maxWidth: .infinity)
         }
         .padding()
-        .frame(width: 460, height: 660)
+        .frame(width: 460, height: 710)
     }
 
     private var timingSection: some View {
@@ -91,6 +99,25 @@ struct SettingsView: View {
 
             Toggle("離席中は犬を出さない", isOn: $manager.timing.skipWhenAway)
             Toggle("会議中・動画再生中は延期する", isOn: $manager.timing.deferWhenBusy)
+        }
+    }
+
+    private var sizeSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("犬のサイズ: \(Int(manager.dogSize))%")
+                .font(.subheadline)
+            HStack {
+                // step を渡すと目盛りが並ぶので、10% 単位への丸めは自分で行う
+                Slider(
+                    value: Binding(
+                        get: { manager.dogSize },
+                        set: { manager.dogSize = ($0 / 10).rounded() * 10 }),
+                    in: DoggoObstruction.sizeRange
+                ) { Text("犬のサイズ") }
+                    .labelsHidden()
+                Button("試す") { manager.preview() }
+                    .controlSize(.small)
+            }
         }
     }
 

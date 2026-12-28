@@ -1,0 +1,183 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+		D06600000000000000000014 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D06600000000000000000007; };
+		D06600000000000000000015 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = D06600000000000000000008; };
+		D06600000000000000000016 /* Breeds in Resources */ = {isa = PBXBuildFile; fileRef = D06600000000000000000009; };
+		D06600000000000000000003 /* DoggoBlocker.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DoggoBlocker.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D06600000000000000000007 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		D06600000000000000000008 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		D06600000000000000000009 /* Breeds */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Breeds; path = Sources/DoggoBlocker/Resources/Breeds; sourceTree = SOURCE_ROOT; };
+		D0660000000000000000000A /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
+		D0660000000000000000000B /* DoggoBlocker.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = DoggoBlocker.entitlements; sourceTree = "<group>"; };
+		D0660000000000000000000C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		D06600000000000000000032 /* Exceptions */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Resources/Breeds,
+			);
+			target = D06600000000000000000002;
+		};
+		D06600000000000000000006 /* DoggoBlocker */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				D06600000000000000000032,
+			);
+			explicitFolders = (
+				Resources/Breeds,
+			);
+			name = DoggoBlocker;
+			path = Sources/DoggoBlocker;
+			sourceTree = "<group>";
+		};
+		D06600000000000000000004 = {
+			isa = PBXGroup;
+			children = (
+				D06600000000000000000006,
+				D06600000000000000000020,
+				D06600000000000000000005,
+			);
+			sourceTree = "<group>";
+		};
+		D06600000000000000000020 /* AppStore */ = {
+			isa = PBXGroup;
+			children = (
+				D06600000000000000000009,
+				D06600000000000000000007,
+				D06600000000000000000008,
+				D0660000000000000000000A,
+				D0660000000000000000000B,
+				D0660000000000000000000C,
+			);
+			path = AppStore;
+			sourceTree = "<group>";
+		};
+		D06600000000000000000005 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				D06600000000000000000003,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		D06600000000000000000017 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D06600000000000000000018 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D06600000000000000000019 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D06600000000000000000014,
+				D06600000000000000000015,
+				D06600000000000000000016,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D06600000000000000000002 /* DoggoBlocker */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D0660000000000000000001B;
+			buildPhases = (
+				D06600000000000000000017,
+				D06600000000000000000018,
+				D06600000000000000000019,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				D06600000000000000000006,
+			);
+			name = DoggoBlocker;
+			productName = DoggoBlocker;
+			productReference = D06600000000000000000003;
+			productType = "com.apple.product-type.application";
+		};
+		D06600000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 2720;
+			};
+			buildConfigurationList = D0660000000000000000001A;
+			developmentRegion = ja;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				ja,
+				Base,
+			);
+			mainGroup = D06600000000000000000004;
+			productRefGroup = D06600000000000000000005;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				D06600000000000000000002,
+			);
+		};
+		D0660000000000000000001C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = D0660000000000000000000A;
+			buildSettings = {
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		D0660000000000000000001D /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = D0660000000000000000000A;
+			buildSettings = {
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		D0660000000000000000001E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+			};
+			name = Debug;
+		};
+		D0660000000000000000001F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+			};
+			name = Release;
+		};
+		D0660000000000000000001A = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D0660000000000000000001C,
+				D0660000000000000000001D,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D0660000000000000000001B = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D0660000000000000000001E,
+				D0660000000000000000001F,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+	};
+	rootObject = D06600000000000000000001;
+}
