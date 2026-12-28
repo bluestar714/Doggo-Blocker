@@ -20,6 +20,9 @@ mkdir -p "${APP_BUNDLE}/Contents/Resources"
 # Copy the binary
 cp .build/release/${APP_NAME} "${APP_BUNDLE}/Contents/MacOS/"
 
+# Copy breed definitions and images
+cp -R Sources/DoggoBlocker/Resources/Breeds "${APP_BUNDLE}/Contents/Resources/"
+
 # Copy Info.plist
 cp Info.plist "${APP_BUNDLE}/Contents/Info.plist"
 
