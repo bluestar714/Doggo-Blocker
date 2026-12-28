@@ -1,6 +1,6 @@
 // App Store 版の共通設定。バージョンはここで管理する。
 PRODUCT_NAME = DoggoBlocker
-PRODUCT_BUNDLE_IDENTIFIER = com.doggo.DoggoBlocker
+PRODUCT_BUNDLE_IDENTIFIER = com.ichiro.doggo-blocker
 MARKETING_VERSION = 1.0.0
 // アップロードのたびに増やす
 CURRENT_PROJECT_VERSION = 1

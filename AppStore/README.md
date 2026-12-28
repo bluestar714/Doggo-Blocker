@@ -2,12 +2,11 @@
 
 ## 1. 最初に一度だけ
 
-1. **Bundle ID を決める。** 既定は `com.doggo.DoggoBlocker`。最初のビルドをアップロードすると変更できないので、自分のドメインなどに基づくIDを推奨します。
+1. **Bundle ID** は `com.ichiro.doggo-blocker`（`AppStore/Config.xcconfig`）。最初のビルドをアップロードした後は変更できません。
 2. **署名の設定を作る。** `AppStore/Local.xcconfig`（git の管理外）に書きます。
 
    ```
    DEVELOPMENT_TEAM = XXXXXXXXXX
-   PRODUCT_BUNDLE_IDENTIFIER = com.example.DoggoBlocker
    ```
 
    チームIDは developer.apple.com の「メンバーシップの詳細」にあります。
