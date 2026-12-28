@@ -6,6 +6,7 @@ struct DoggoBlockerApp: App {
     init() {
         // メニューを開く前から犬が出現するよう、起動時にタイマーを開始する
         DoggoManager.shared.start()
+        PackStore.shared.start()
     }
 
     var body: some Scene {

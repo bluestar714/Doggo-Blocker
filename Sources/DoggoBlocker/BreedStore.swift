@@ -41,13 +41,14 @@ final class BreedStore: ObservableObject {
         errors = result.errors
     }
 
+    /// 先頭を同梱フォルダ、以降を利用者のフォルダとして読む。
     /// 後のフォルダほど優先され、同じ id の犬種を上書きする。
     nonisolated static func load(from directories: [URL]) -> (breeds: [Breed], errors: [String]) {
         let fileManager = FileManager.default
         var found: [String: Breed] = [:]
         var errors: [String] = []
 
-        for root in directories {
+        for (index, root) in directories.enumerated() {
             let folders = (try? fileManager.contentsOfDirectory(
                 at: root, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)) ?? []
             for folder in folders.sorted(by: { $0.path < $1.path }) {
@@ -64,7 +65,7 @@ final class BreedStore: ObservableObject {
                         errors.append("\(id): 画像がありません（\(missing.joined(separator: ", "))）")
                         continue
                     }
-                    found[id] = Breed(id: id, directory: folder, manifest: manifest)
+                    found[id] = Breed(id: id, directory: folder, manifest: manifest, isCustom: index > 0)
                 } catch {
                     errors.append("\(id): breed.json を読み込めません")
                 }

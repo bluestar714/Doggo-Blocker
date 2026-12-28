@@ -5,6 +5,7 @@
 	};
 	objectVersion = 77;
 	objects = {
+		D06600000000000000000040 /* DoggoBlocker.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = DoggoBlocker.storekit; sourceTree = "<group>"; };
 		D06600000000000000000014 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D06600000000000000000007; };
 		D06600000000000000000015 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = D06600000000000000000008; };
 		D06600000000000000000016 /* Breeds in Resources */ = {isa = PBXBuildFile; fileRef = D06600000000000000000009; };
@@ -46,6 +47,7 @@
 		D06600000000000000000020 /* AppStore */ = {
 			isa = PBXGroup;
 			children = (
+				D06600000000000000000040,
 				D06600000000000000000009,
 				D06600000000000000000007,
 				D06600000000000000000008,

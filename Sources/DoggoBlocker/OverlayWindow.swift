@@ -14,8 +14,10 @@ final class OverlayWindow: NSWindow {
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
     }
 
-    func show(_ doggo: DoggoObstruction, on screen: NSScreen) {
-        contentView = NSHostingView(rootView: DoggoOverlayView(doggo: doggo))
+    func show(_ doggos: [DoggoObstruction], on screen: NSScreen) {
+        contentView = NSHostingView(rootView: ZStack {
+            ForEach(doggos.indices, id: \.self) { DoggoOverlayView(doggo: doggos[$0]) }
+        })
         setFrame(screen.frame, display: true)
         orderFrontRegardless()
     }
