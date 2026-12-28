@@ -42,7 +42,8 @@
 > 歩いて横切ったり、真ん中で居眠りしたり、吠えたり、走り回ったり。Doggo Blocker は、作業の合間にひと息つくきっかけをくれるメニューバーアプリです。
 >
 > ・いたずら、一定間隔、ポモドーロの3つのタイミング
-> ・柴犬、コーギー、ハスキーなど10種類のイラストと、5種類の絵文字の犬
+> ・柴犬、コーギー、ダックスフンドは無料
+> ・「なかまパック」（アプリ内課金・買い切り）で、ハスキーなど全15種類の犬を選べて、最大3匹いっしょに登場
 > ・離席中は現れず、会議中や動画の再生中は延期
 > ・自分で描いた犬も追加可能
 > ・データの収集なし
@@ -55,6 +56,24 @@
 > With the default "いたずら" timing, an animated dog appears on screen about 40 seconds after launch and leaves within about 5 seconds. For a faster check, open Settings and drag the frequency slider to 90% (every 10 seconds). Keep using the mouse or keyboard, because dogs do not appear while the user is away.
 > The dog is the purpose of the app. It is shown in a transparent window and can be paused or quit at any time.
 > The app checks only whether audio input is running and whether an app is keeping the display awake, in order to stay out of the way during calls and videos. It never records audio and collects no data. Users can add their own dog images (JSON and image files only, no executable code).
+
+## 4. なかまパック（アプリ内課金）
+
+100円の買い切りで、すべての犬種を選べて、犬が最大3匹いっしょに現れるようになります。無料で選べる同梱の犬種は柴犬・コーギー・ダックスフンドの3種です（`Breed.freeIDs`）。自分で追加した犬種は無料で使えます。
+
+**全犬種が無料の版（1.0.0 ビルド1）を公開した後にこの制限を入れると、既存の利用者から機能を取り上げることになります。** 最初の公開版から、なかまパックを含めることを推奨します。
+
+1. App Store Connect の「ビジネス」で**有料アプリ契約**に同意し、銀行口座と税務情報を登録する。契約が有効になるまで、Sandbox での購入テストもできません。
+2. アプリの「アプリ内課金」で追加する。
+   - 種類: 非消耗型 / 製品ID: `com.ichiro.doggoblocker.dogpack` / 参照名: Dog Pack
+   - 価格: ¥100 / 表示名: なかまパック / 説明: 全犬種を選べて、最大3匹いっしょに現れます
+   - 審査用スクリーンショット: 設定画面の購入ボタン
+3. 最初のアプリ内課金は、**新しいバージョンのアプリといっしょに**審査へ出す。`MARKETING_VERSION` と `CURRENT_PROJECT_VERSION` を上げ、バージョンのページでこの課金を選ぶ。
+4. 審査メモに足す文:
+
+   > The optional "Dog Pack" (なかまパック) is a non-consumable in-app purchase. Open Settings (設定) from the paw icon; the purchase button and "購入を復元" (Restore Purchases) are under "なかまパック". It unlocks all bundled breeds (locked ones show a lock icon) and up to 3 dogs at once. Once purchased, choose 2 or 3 dogs and click "試す" to see them immediately.
+
+Xcode から実行（⌘R）すると `AppStore/DoggoBlocker.storekit` の仮の商品が使われ、課金されずに購入を試せます。購入の取り消しは Debug → StoreKit → Manage Transactions から行います。`swift build` や `build-app.sh` の版では購入できません。
 
 ## App Store 版の違い
 

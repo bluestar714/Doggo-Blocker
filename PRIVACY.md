@@ -1,8 +1,8 @@
 # プライバシーポリシー
 
-最終更新日: 2026年12月26日
+最終更新日: 2026年12月28日
 
-Doggo Blocker は、個人情報や利用状況を収集・送信しません。アプリ自体が通信を行うことはなく、広告や解析ツールも含みません。
+Doggo Blocker は、個人情報や利用状況を収集・送信しません。広告や解析ツールも含みません。通信は、なかまパックの商品情報の取得・購入・復元のために Apple の App Store と行うものだけです。支払いは Apple が処理し、支払い情報がアプリに渡ることはありません。
 
 ## Mac の中だけで確認する情報
 
@@ -24,4 +24,4 @@ https://github.com/bluestar714/Doggo-Blocker/issues
 
 # Privacy Policy
 
-Doggo Blocker does not collect or transmit any personal or usage data. The app makes no network connections of its own and contains no ads or analytics. To decide when a dog should appear, it checks on your Mac only the time since the last input, whether the microphone or camera is in use (the Mac App Store version does not check the camera), and which app is keeping the display awake. None of this is recorded. Your settings and any breeds you add are stored only on your Mac.
+Doggo Blocker does not collect or transmit any personal or usage data. It contains no ads or analytics. Its only network activity is with Apple's App Store, to load, purchase, and restore the optional Dog Pack; Apple handles payment and the app never receives payment details. To decide when a dog should appear, it checks on your Mac only the time since the last input, whether the microphone or camera is in use (the Mac App Store version does not check the camera), and which app is keeping the display awake. None of this is recorded. Your settings and any breeds you add are stored only on your Mac.

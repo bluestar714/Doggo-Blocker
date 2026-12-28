@@ -11,6 +11,7 @@
       <BuildableProductRunnable runnableDebuggingMode="0">
          <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="D06600000000000000000002" BuildableName="DoggoBlocker.app" BlueprintName="DoggoBlocker" ReferencedContainer="container:DoggoBlocker.xcodeproj"/>
       </BuildableProductRunnable>
+      <StoreKitConfigurationFileReference identifier="../../AppStore/DoggoBlocker.storekit"/>
    </LaunchAction>
    <ArchiveAction buildConfiguration="Release" revealArchiveInOrganizer="YES"/>
 </Scheme>

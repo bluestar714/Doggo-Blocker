@@ -53,8 +53,15 @@ struct DoggoObstruction {
     /// 画面外に完全に隠れるための余白
     let offscreenMargin: Double
 
-    /// - Parameter size: 設定のサイズ（%）
-    init(behavior: DoggoBehavior, breed: Breed, screenSize: CGSize, size: Double = defaultSize) {
+    /// 走り回るときに順に向かう位置（画面に対する割合）
+    let zoomPoints: [CGPoint]
+
+    /// - Parameters:
+    ///   - size: 設定のサイズ（%）
+    ///   - slot: 何匹目か（0 から）。いっしょに出る犬が重なりにくいよう、画面を `count` 匹で分け合う
+    ///   - count: いっしょに出る犬の数
+    init(behavior: DoggoBehavior, breed: Breed, screenSize: CGSize, size: Double = defaultSize,
+         slot: Int = 0, count: Int = 1) {
         self.behavior = behavior
         self.breed = breed
         self.screenSize = screenSize
@@ -66,6 +73,17 @@ struct DoggoObstruction {
         // 大きな犬でも左右が切れにくい範囲（同梱の絵の幅は高さの 1.25 倍）
         let inset = min(max(screenSize.width * 0.15, height * 0.625), screenSize.width / 2)
         let visibleX = inset...(screenSize.width - inset)
+        func share(_ range: ClosedRange<Double>) -> ClosedRange<Double> {
+            let width = (range.upperBound - range.lowerBound) / Double(count)
+            let lower = range.lowerBound + width * Double(slot)
+            return lower...(lower + width)
+        }
+        let points = [(0.2, 0.3), (0.8, 0.3), (0.5, 0.7), (0.2, 0.7), (0.8, 0.5)]
+        zoomPoints = points.indices.map {
+            let point = points[($0 + slot * 2) % points.count]
+            return CGPoint(x: point.0, y: point.1)
+        }
+
         let x: Double
         let yRange: ClosedRange<Double>
         switch behavior {
@@ -73,15 +91,17 @@ struct DoggoObstruction {
             x = movingRight ? -offscreenMargin : screenSize.width + offscreenMargin
             yRange = 0.3...0.7
         case .sitOnWork:
-            x = .random(in: visibleX)
+            x = .random(in: share(visibleX))
             yRange = 0.4...0.6
         case .bark:
-            x = .random(in: visibleX)
+            x = .random(in: share(visibleX))
             yRange = 0.5...0.8
         case .playfulZoom:
-            x = .random(in: visibleX)
+            x = .random(in: share(visibleX))
             yRange = 0.3...0.7
         }
-        start = CGPoint(x: x, y: .random(in: yRange) * screenSize.height)
+        // 横切る犬は上下に、それ以外は左右に分ける
+        let y = behavior == .walkAcross ? share(yRange) : yRange
+        start = CGPoint(x: x, y: .random(in: y) * screenSize.height)
     }
 }

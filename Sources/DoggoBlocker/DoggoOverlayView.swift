@@ -88,8 +88,7 @@ struct DoggoOverlayView: View {
             }
 
         case .playfulZoom:
-            let points: [(x: Double, y: Double)] = [(0.2, 0.3), (0.8, 0.3), (0.5, 0.7), (0.2, 0.7), (0.8, 0.5)]
-            for point in points {
+            for point in doggo.zoomPoints {
                 let target = CGPoint(x: doggo.screenSize.width * point.x, y: doggo.screenSize.height * point.y)
                 movingRight = target.x >= position.x
                 withAnimation(.easeInOut(duration: 0.8)) {

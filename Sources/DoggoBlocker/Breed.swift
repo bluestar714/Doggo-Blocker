@@ -44,6 +44,14 @@ struct Breed: Identifiable, Equatable, Sendable {
     let id: String
     let directory: URL
     let manifest: Manifest
+    /// 利用者が自分で追加した犬種か
+    var isCustom = false
+
+    /// 購入しなくても選べる同梱の犬種
+    static let freeIDs: Set<String> = ["shiba", "corgi", "dachshund"]
+
+    /// 「なかまパック」がなくても選べるか。自分で追加した犬種はいつでも選べる。
+    var isFree: Bool { isCustom || Self.freeIDs.contains(id) }
 
     var name: String { manifest.name }
     var order: Int { manifest.order ?? 500 }

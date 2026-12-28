@@ -4,7 +4,7 @@ import AppKit
 final class DoggoManager: ObservableObject {
     static let shared = DoggoManager()
 
-    static let defaultBreedID = "shiba"
+    nonisolated static let defaultBreedID = "shiba"
 
     @Published var isPaused = false {
         didSet { isPaused ? stop() : start() }
@@ -27,13 +27,21 @@ final class DoggoManager: ObservableObject {
         didSet { defaults.set(dogSize, forKey: Keys.dogSize) }
     }
 
+    static let packRange = 1...3
+    /// いっしょに出す犬の数の設定。2匹以上は「なかまパック」の購入が必要
+    @Published var packSize: Int {
+        didSet { defaults.set(packSize, forKey: Keys.packSize) }
+    }
+
     private enum Keys {
+        static let packSize = "packSize"
         static let dogSize = "dogSize"
         static let breedID = "breedID"
     }
 
     private let defaults = UserDefaults.standard
     private let store = BreedStore.shared
+    private let packStore = PackStore.shared
     private var timer: Timer?
     private var scheduler: DoggoScheduler?
     private var clearTask: Task<Void, Never>?
@@ -43,12 +51,18 @@ final class DoggoManager: ObservableObject {
         timing = TimingSettings(defaults: defaults)
         let size = defaults.object(forKey: Keys.dogSize) as? Double ?? DoggoObstruction.defaultSize
         dogSize = min(max(size, DoggoObstruction.sizeRange.lowerBound), DoggoObstruction.sizeRange.upperBound)
+        let pack = defaults.object(forKey: Keys.packSize) as? Int ?? Self.packRange.lowerBound
+        packSize = min(max(pack, Self.packRange.lowerBound), Self.packRange.upperBound)
         breedID = defaults.string(forKey: Keys.breedID) ?? Self.defaultBreedID
     }
 
-    /// 選択中の犬種。削除されていれば既定の犬種を使う。
+    /// 選択中の犬種。削除されたか、未購入で選べなければ既定の犬種を使う。
     var selectedBreed: Breed? {
-        store.breed(id: breedID) ?? store.breed(id: Self.defaultBreedID) ?? store.breeds.first
+        store.breed(id: breedID).flatMap { canUse($0) ? $0 : nil } ?? store.breed(id: Self.defaultBreedID) ?? store.breeds.first
+    }
+
+    func canUse(_ breed: Breed) -> Bool {
+        packStore.isUnlocked || breed.isFree
     }
 
     /// 設定に従って、待ち時間を最初から数え始める
@@ -105,6 +119,17 @@ final class DoggoManager: ObservableObject {
         }
     }
 
+    /// 未購入（返金後を含む）なら、設定にかかわらず1匹にする
+    nonisolated static func effectivePackSize(_ size: Int, isUnlocked: Bool) -> Int {
+        isUnlocked ? size : 1
+    }
+
+    /// 選んだ犬に、ほかの犬種から選んだなかまを加える
+    nonisolated static func pack(leader: Breed, others: [Breed], size: Int) -> [Breed] {
+        let companions = others.filter { $0.id != leader.id }.shuffled().prefix(max(0, size - 1))
+        return ([leader] + companions).shuffled()
+    }
+
     /// 設定を確かめるため、すぐに犬を出す
     func preview() {
         showDoggo(.bark)
@@ -114,12 +139,18 @@ final class DoggoManager: ObservableObject {
         guard let breed = selectedBreed,
               let screen = NSScreen.main ?? NSScreen.screens.first else { return }
 
-        let doggo = DoggoObstruction(behavior: behavior, breed: breed, screenSize: screen.frame.size, size: dogSize)
-        overlayWindow.show(doggo, on: screen)
+        let breeds = Self.pack(
+            leader: breed, others: store.breeds, size: Self.effectivePackSize(packSize, isUnlocked: packStore.isUnlocked))
+        let doggos = breeds.enumerated().map { slot, breed in
+            DoggoObstruction(
+                behavior: behavior, breed: breed, screenSize: screen.frame.size, size: dogSize,
+                slot: slot, count: breeds.count)
+        }
+        overlayWindow.show(doggos, on: screen)
 
         clearTask?.cancel()
         clearTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(doggo.behavior.duration))
+            try? await Task.sleep(for: .seconds(behavior.duration))
             guard !Task.isCancelled else { return }
             self?.clearObstruction()
         }

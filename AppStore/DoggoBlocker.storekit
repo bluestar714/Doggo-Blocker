@@ -1,0 +1,30 @@
+{
+  "identifier": "D0660DAC",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "100",
+      "familyShareable": false,
+      "internalID": "D0660001",
+      "localizations": [
+        {
+          "description": "全犬種を選べて、最大3匹いっしょに現れます",
+          "displayName": "なかまパック",
+          "locale": "ja"
+        }
+      ],
+      "productID": "com.ichiro.doggoblocker.dogpack",
+      "referenceName": "Dog Pack",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_locale": "ja",
+    "_storefront": "JPN"
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 4,
+    "minor": 0
+  }
+}
