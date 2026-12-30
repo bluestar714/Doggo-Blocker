@@ -44,6 +44,23 @@ final class BreedTests: XCTestCase {
         }
     }
 
+    /// 用を足す絵が、アプリ側で描く小物やセリフとずれず、消える前に最初のコマへ戻らないこと
+    @MainActor
+    func testBundledToiletFramesMatchTiming() {
+        let breeds = BreedStore.load(from: [BreedStore.bundledDirectory]).breeds.filter { $0.manifest.images != nil }
+        XCTAssertFalse(breeds.isEmpty)
+        for breed in breeds {
+            XCTAssertNotNil(breed.manifest.images?[DoggoBehavior.eat.rawValue], breed.id)
+            for (behavior, prefix) in [(DoggoBehavior.marking, "mark"), (.poop, "poop")] {
+                let files = breed.imageURLs(for: behavior).map(\.lastPathComponent)
+                let fps = breed.framesPerSecond(for: behavior)
+                XCTAssertEqual(
+                    Double(files.prefix { $0.hasPrefix(prefix) }.count), DoggoBehavior.toiletDuration * fps, breed.id)
+                XCTAssertGreaterThan(Double(files.count), behavior.duration * fps, breed.id)
+            }
+        }
+    }
+
     func testLaterDirectoryOverridesAndSorts() throws {
         try addBreed("a/x", json: #"{"name":"old","order":2}"#)
         try addBreed("a/y", json: #"{"name":"y","order":1}"#)

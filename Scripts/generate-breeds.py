@@ -75,9 +75,13 @@ def shift(content, dy):
 class Pose:
     """1コマ分の姿勢。legs は (奥の後ろ脚, 奥の前脚, 手前の後ろ脚, 手前の前脚) の位相。"""
 
-    def __init__(self, legs=None, stride=0, bob=0, rock=0, tail=0, nod=0, tilt=0, mouth=False):
+    def __init__(self, legs=None, stride=0, bob=0, rock=0, tail=0, nod=0, tilt=0, mouth=False,
+                 squint=False, squat=0, lift=0, lift_step=0, eat=None):
         self.legs, self.stride, self.bob, self.rock = legs, stride, bob, rock
         self.tail, self.nod, self.tilt, self.mouth = tail, nod, tilt, mouth
+        # squint: 目を閉じる / squat: 腰を落とす深さ（0〜1） / lift: 手前の後ろ脚を上げる角度 / eat: 頭を下げて食べるときの上下
+        self.squint, self.squat, self.lift, self.eat = squint, squat, lift, eat
+        self.lift_step = lift_step
 
 
 def walk_pose(i):
@@ -95,6 +99,8 @@ def run_pose(i):
 
 
 def leg(content, pose, index, x, pivot_y, length, max_angle):
+    if index == 2 and pose.lift:
+        return shift(rotate(content, pose.lift, x, pivot_y), -4)
     if pose.legs is None:
         return content
     phase = pose.legs[index]
@@ -107,6 +113,15 @@ def open_mouth(x, y, m, jaw):
     return (ellipse(x - 2, y + m * 0.72, m * 0.72, m * 0.42, jaw)
             + ellipse(x + 1, y + m * 0.5, m * 0.6, m * 0.42, "#8c2f39")
             + ellipse(x + 1, y + m * 0.68, m * 0.36, m * 0.2, "#ef8a94"))
+
+
+def stream(x, y, step):
+    """おしっこ。step で粒をずらして流れて見せる"""
+    s = ""
+    for i in range(6):
+        t = (i + step * 0.5) / 6
+        s += ellipse(x + (24 - x) * t, y + (150 - y) * t * t, 2.6, 3.4, "#f2cf4a")
+    return s
 
 
 def finish(content, pose):
@@ -176,25 +191,34 @@ def spots(x0, x1, y, h):
 def short_stand(b, pose):
     L, H, x0, x1, c, w = (b[k] for k in ("L", "H", "x0", "x1", "c", "w"))
     top, lw = GROUND - L - H, 15
-    s = rotate(short_tail(b, x0, top), pose.tail, x0 + 8, top + 8)
+    drop = min(L - 8, 20) * pose.squat
+    tail, s = rotate(short_tail(b, x0, top), pose.tail, x0 + 8, top + 8), ""
     for i, (x, near) in enumerate(((x0 + 16, False), (x1 - 14, False), (x0 + 3, True), (x1 - 27, True))):
-        part = rect(x, GROUND - L - 14, lw, L + 14, 7, c)
+        sink = drop if i % 2 == 0 else 0
+        part = rect(x, GROUND - L - 14 + sink, lw, L + 14 - sink, 7, c)
         if not near:
-            part += rect(x, GROUND - L - 14, lw, L + 14, 7, "#000", 'fill-opacity="0.18"')
+            part += rect(x, GROUND - L - 14 + sink, lw, L + 14 - sink, 7, "#000", 'fill-opacity="0.18"')
         if w != c:
             part += rect(x, 140, lw, 12, 6, w)
         if b.get("fluff"):
             part += ellipse(x + lw / 2, 143, 11, 9, c)
         s += leg(part, pose, i, x + lw / 2, GROUND - L - 7, L + 7, 38)
+    # しゃがむときは尻尾も胴といっしょに傾ける
+    legs, s = (s, tail) if pose.squat else (tail + s, "")
+    if pose.lift:
+        legs += stream(x0 + 26, GROUND - L, pose.lift_step)
     s += rect(x0, top, x1 - x0, H, H * 0.48, c)
     if b.get("spots"):
         s += spots(x0, x1, top, H)
     elif w != c:
         s += ellipse((x0 + x1) / 2 + 6, GROUND - L - 6, (x1 - x0) * 0.34, 6, w) + ellipse(x1 - 9, top + H * 0.55, 12, H * 0.36, w)
     hx, hy = x1 + 8, top - 8
+    if pose.eat is not None:
+        hx, hy = x1 + 10, 134 - b["R"] * 0.3 - 14 + pose.eat
     s += stroke(f"M{x1-14} {top+18} L{hx-4} {hy+6}", c, 26)
-    head = rotate(short_head(b, hx, hy, mouth=pose.mouth), pose.tilt, hx, hy)
-    return finish(s + shift(head, pose.nod), pose)
+    head = rotate(short_head(b, hx, hy, asleep=pose.squint, mouth=pose.mouth), pose.tilt, hx, hy)
+    upper = rotate(s + shift(head, pose.nod), -math.degrees(math.atan2(drop, x1 - x0 - 24)), x1 - 20, GROUND - L)
+    return finish(legs + upper, pose)
 
 
 def short_sleep(b, breath):
@@ -262,15 +286,19 @@ def long_head(b, x, y, asleep=False, mouth=False, floor=999):
 
 
 def long_stand(b, pose):
-    s = rotate(long_tail(b, 54, 88), pose.tail, 66, 98)
+    tail, s = rotate(long_tail(b, 54, 88), pose.tail, 66, 98), ""
     for i, (x, near) in enumerate(((78, False), (118, False), (62, True), (104, True))):
         part = rect(x, 118, 13, 34, 6, b["head"])
         if not near:
             part += rect(x, 118, 13, 34, 6, b["hl"], 'fill-opacity="0.45"')
         s += leg(part, pose, i, x + 6.5, 122, 30, 38)
+    if pose.lift:
+        s += stream(74, 136, pose.lift_step)
+    legs, s = (s, tail) if pose.squat else (tail + s, "")
     s += coat(54, 132, 88, 140, b["body"], b["line"], sway=-pose.tail * 0.35)
-    head = rotate(long_head(b, 134, 80, mouth=pose.mouth), pose.tilt, 134, 80)
-    return finish(s + shift(head, pose.nod), pose)
+    hy = 80 if pose.eat is None else 116 + pose.eat
+    head = rotate(long_head(b, 134, hy, asleep=pose.squint, mouth=pose.mouth, floor=150), pose.tilt, 134, hy)
+    return finish(legs + rotate(s + shift(head, pose.nod), -9 * pose.squat, 118, 118), pose)
 
 
 def long_sleep(b, breath):
@@ -289,6 +317,12 @@ def frames(b, stand, sleep):
         yield f"run-{i+1}", stand(b, run_pose(i))
     yield "bark-1", stand(b, Pose(tilt=-10, tail=10, mouth=True))
     yield "bark-2", stand(b, Pose(tail=-6))
+    for i in range(2):
+        yield f"mark-{i+1}", stand(b, Pose(tail=6 * i, lift=66 + 3 * i, lift_step=i, tilt=-4))
+    for i in range(2):
+        yield f"poop-{i+1}", stand(b, Pose(squat=1 - 0.06 * i, tail=16 + 4 * i, squint=True, tilt=2 * i))
+    yield "eat-1", stand(b, Pose(tail=10, tilt=20, eat=0))
+    yield "eat-2", stand(b, Pose(tail=-8, tilt=14, eat=-5, mouth=True))
     for i, breath in enumerate((0, 0.5, 1)):
         yield f"sleep-{i+1}", sleep(b, breath)
 
