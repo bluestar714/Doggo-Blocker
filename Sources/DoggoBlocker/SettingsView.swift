@@ -12,6 +12,8 @@ struct SettingsView: View {
     @ObservedObject private var packStore = PackStore.shared
     @Environment(\.dismissWindow) private var dismissWindow
     @State private var folderError: String?
+    /// 犬種を選んでいる犬（0 が1匹目）
+    @State private var editingSlot = 0
 
     private let columns = [GridItem(.adaptive(minimum: 96), spacing: 8)]
 
@@ -28,10 +30,22 @@ struct SettingsView: View {
             packSection
 
             VStack(alignment: .leading, spacing: 8) {
-                Text("犬の種類")
-                    .font(.subheadline)
+                HStack {
+                    Text("犬の種類")
+                        .font(.subheadline)
+                    Spacer()
+                    if slotCount > 1 {
+                        Picker("種類を選ぶ犬", selection: Binding(get: { slot }, set: { editingSlot = $0 })) {
+                            ForEach(0..<slotCount, id: \.self) { Text("\($0 + 1)匹目").tag($0) }
+                        }
+                        .pickerStyle(.segmented)
+                        .labelsHidden()
+                        .fixedSize()
+                    }
+                }
                 ScrollView {
                     LazyVGrid(columns: columns, spacing: 8) {
+                        if slot > 0 { randomButton }
                         ForEach(store.breeds) { breedButton($0) }
                     }
                 }
@@ -158,15 +172,47 @@ struct SettingsView: View {
     }
 
     private func breedButton(_ breed: Breed) -> some View {
-        let isSelected = manager.selectedBreed?.id == breed.id
+        let selectedID = slot == 0 ? manager.selectedBreed?.id : manager.companionIDs[slot - 1]
         let isLocked = !manager.canUse(breed)
-        return Button {
-            manager.breedID = breed.id
-        } label: {
+        return cell(breed.name, isSelected: selectedID == breed.id, isLocked: isLocked) {
+            if slot == 0 {
+                manager.breedID = breed.id
+            } else {
+                manager.companionIDs[slot - 1] = breed.id
+            }
+        } image: {
+            BreedImageView(breed: breed, height: 52)
+                .opacity(isLocked ? 0.4 : 1)
+        }
+    }
+
+    private var slotCount: Int {
+        DoggoManager.effectivePackSize(manager.packSize, isUnlocked: packStore.isUnlocked)
+    }
+
+    /// 犬の数を減らしたら、残っている犬を選んでいることにする
+    private var slot: Int { min(editingSlot, slotCount - 1) }
+
+    private var randomButton: some View {
+        cell("おまかせ", isSelected: manager.companionIDs[slot - 1] == nil, isLocked: false) {
+            manager.companionIDs[slot - 1] = nil
+        } image: {
+            Image(systemName: "dice")
+                .font(.system(size: 30))
+                .foregroundStyle(.secondary)
+                .frame(height: 52)
+        }
+        .help("毎回ランダムな犬種が来ます")
+    }
+
+    private func cell(
+        _ name: String, isSelected: Bool, isLocked: Bool, action: @escaping () -> Void,
+        @ViewBuilder image: () -> some View
+    ) -> some View {
+        Button(action: action) {
             VStack(spacing: 4) {
-                BreedImageView(breed: breed, height: 52)
-                    .opacity(isLocked ? 0.4 : 1)
-                Text(breed.name)
+                image()
+                Text(name)
                     .font(.caption2)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
