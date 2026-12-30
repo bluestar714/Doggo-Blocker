@@ -33,7 +33,13 @@ final class DoggoManager: ObservableObject {
         didSet { defaults.set(packSize, forKey: Keys.packSize) }
     }
 
+    /// 2匹目以降の犬種。nil は「おまかせ」（毎回ランダム）
+    @Published var companionIDs: [String?] {
+        didSet { defaults.set(companionIDs.map { $0 ?? "" }, forKey: Keys.companionIDs) }
+    }
+
     private enum Keys {
+        static let companionIDs = "companionIDs"
         static let packSize = "packSize"
         static let dogSize = "dogSize"
         static let breedID = "breedID"
@@ -53,6 +59,10 @@ final class DoggoManager: ObservableObject {
         dogSize = min(max(size, DoggoObstruction.sizeRange.lowerBound), DoggoObstruction.sizeRange.upperBound)
         let pack = defaults.object(forKey: Keys.packSize) as? Int ?? Self.packRange.lowerBound
         packSize = min(max(pack, Self.packRange.lowerBound), Self.packRange.upperBound)
+        let companions = defaults.stringArray(forKey: Keys.companionIDs) ?? []
+        companionIDs = (0..<(Self.packRange.upperBound - 1)).map {
+            companions.indices.contains($0) && !companions[$0].isEmpty ? companions[$0] : nil
+        }
         breedID = defaults.string(forKey: Keys.breedID) ?? Self.defaultBreedID
     }
 
@@ -94,8 +104,9 @@ final class DoggoManager: ObservableObject {
             now: Date(), idle: ActivityMonitor.idleSeconds(), busy: ActivityMonitor.busyReason)
         updateStatusText()
         switch action {
-        case .appear: showDoggo(.random())
-        case .breakStarted, .breakEnded: showDoggo(.bark)
+        case .appear: showDoggos { .random() }
+        // 休憩の合図なので全員で吠える
+        case .breakStarted, .breakEnded: showDoggos { .bark }
         case nil: break
         }
     }
@@ -124,33 +135,41 @@ final class DoggoManager: ObservableObject {
         isUnlocked ? size : 1
     }
 
-    /// 選んだ犬に、ほかの犬種から選んだなかまを加える
-    nonisolated static func pack(leader: Breed, others: [Breed], size: Int) -> [Breed] {
-        let companions = others.filter { $0.id != leader.id }.shuffled().prefix(max(0, size - 1))
-        return ([leader] + companions).shuffled()
+    /// いっしょに出る犬種。`companionIDs` が nil（おまかせ）か見つからない犬は、ほかと重ならない犬種から選ぶ
+    nonisolated static func pack(leader: Breed, companionIDs: [String?], breeds: [Breed]) -> [Breed] {
+        let chosen = companionIDs.map { id in breeds.first { $0.id == id } }
+        let used = Set(([leader] + chosen.compactMap { $0 }).map(\.id))
+        var candidates = breeds.filter { !used.contains($0.id) }.shuffled()
+        return [leader] + chosen.map { $0 ?? candidates.popLast() ?? leader }
     }
 
     /// 設定を確かめるため、すぐに犬を出す
     func preview() {
-        showDoggo(.bark)
+        // 1匹なら大きさを見やすいよう、その場で吠えさせる
+        let isPack = Self.effectivePackSize(packSize, isUnlocked: packStore.isUnlocked) > 1
+        showDoggos { isPack ? .random() : .bark }
     }
 
-    private func showDoggo(_ behavior: DoggoBehavior) {
+    /// - Parameter behavior: 1匹ごとに呼ばれ、その犬の行動を返す
+    private func showDoggos(_ behavior: () -> DoggoBehavior) {
         guard let breed = selectedBreed,
               let screen = NSScreen.main ?? NSScreen.screens.first else { return }
 
+        let size = Self.effectivePackSize(packSize, isUnlocked: packStore.isUnlocked)
         let breeds = Self.pack(
-            leader: breed, others: store.breeds, size: Self.effectivePackSize(packSize, isUnlocked: packStore.isUnlocked))
+            leader: breed, companionIDs: Array(companionIDs.prefix(size - 1)), breeds: store.breeds).shuffled()
         let doggos = breeds.enumerated().map { slot, breed in
             DoggoObstruction(
-                behavior: behavior, breed: breed, screenSize: screen.frame.size, size: dogSize,
+                behavior: behavior(), breed: breed, screenSize: screen.frame.size, size: dogSize,
                 slot: slot, count: breeds.count)
         }
         overlayWindow.show(doggos, on: screen)
 
+        // 先に終わった犬は自分で消えるので、いちばん長い犬を待つ
+        let duration = doggos.map(\.behavior.duration).max() ?? 0
         clearTask?.cancel()
         clearTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(behavior.duration))
+            try? await Task.sleep(for: .seconds(duration))
             guard !Task.isCancelled else { return }
             self?.clearObstruction()
         }

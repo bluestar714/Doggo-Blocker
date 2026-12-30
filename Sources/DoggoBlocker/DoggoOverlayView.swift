@@ -12,6 +12,7 @@ struct DoggoOverlayView: View {
     @State private var scale: CGFloat = 1
     @State private var rotation: Double = 0
     @State private var showingBark = false
+    @State private var isFinished = false
 
     init(doggo: DoggoObstruction) {
         self.doggo = doggo
@@ -27,7 +28,12 @@ struct DoggoOverlayView: View {
             .position(position)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .ignoresSafeArea()
+            .opacity(isFinished ? 0 : 1)
             .task { await animate() }
+            .task {
+                // いっしょに出た犬の行動が続いていても、自分の分が終わったら消える
+                if await pause(doggo.behavior.duration) { isFinished = true }
+            }
     }
 
     private var dog: some View {

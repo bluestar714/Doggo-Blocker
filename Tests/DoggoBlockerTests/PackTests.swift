@@ -26,15 +26,25 @@ final class PackTests: XCTestCase {
         XCTAssertTrue(custom.allSatisfy(\.isFree))
     }
 
-    func testPackHasLeaderAndDistinctCompanions() {
-        for size in 1...3 {
-            let ids = DoggoManager.pack(leader: breeds[0], others: breeds, size: size).map(\.id)
-            XCTAssertEqual(ids.count, size)
-            XCTAssertEqual(Set(ids).count, size)
-            XCTAssertTrue(ids.contains("a"))
+    private func packIDs(_ companions: [String?], from breeds: [Breed]? = nil) -> [String] {
+        DoggoManager.pack(leader: self.breeds[0], companionIDs: companions, breeds: breeds ?? self.breeds).map(\.id)
+    }
+
+    func testChosenCompanionsMayRepeat() {
+        XCTAssertEqual(packIDs([]), ["a"])
+        XCTAssertEqual(packIDs(["b", "c"]), ["a", "b", "c"])
+        XCTAssertEqual(packIDs(["a", "a"]), ["a", "a", "a"])
+    }
+
+    func testRandomCompanionsAvoidChosenBreeds() {
+        for _ in 0..<50 {
+            XCTAssertEqual(Set(packIDs([nil, nil])).count, 3)
+            XCTAssertEqual(Set(packIDs([nil, "b"])).count, 3)
         }
-        // 犬種が足りなければ、いるだけで出る
-        XCTAssertEqual(DoggoManager.pack(leader: breeds[0], others: [breeds[0]], size: 3).count, 1)
+        // 削除された犬種は「おまかせ」と同じ扱い
+        XCTAssertEqual(Set(packIDs(["deleted", "b"])).count, 3)
+        // 犬種が足りなければ1匹目と同じ犬種で数をそろえる
+        XCTAssertEqual(packIDs([nil, nil], from: [breeds[0]]), ["a", "a", "a"])
     }
 
     func testDogsKeepApart() {
