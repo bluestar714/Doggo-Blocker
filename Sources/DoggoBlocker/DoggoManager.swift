@@ -145,9 +145,7 @@ final class DoggoManager: ObservableObject {
 
     /// 設定を確かめるため、すぐに犬を出す
     func preview() {
-        // 1匹なら大きさを見やすいよう、その場で吠えさせる
-        let isPack = Self.effectivePackSize(packSize, isUnlocked: packStore.isUnlocked) > 1
-        showDoggos { isPack ? .random() : .bark }
+        showDoggos { .random() }
     }
 
     /// - Parameter behavior: 1匹ごとに呼ばれ、その犬の行動を返す

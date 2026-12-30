@@ -13,6 +13,10 @@ struct DoggoOverlayView: View {
     @State private var rotation: Double = 0
     @State private var showingBark = false
     @State private var isFinished = false
+    /// 水たまりの広がり、またはごはんの減り具合（0〜1）
+    @State private var progress: Double = 0
+    /// 用を足し終えたか
+    @State private var isRelieved = false
 
     init(doggo: DoggoObstruction) {
         self.doggo = doggo
@@ -24,6 +28,8 @@ struct DoggoOverlayView: View {
 
     var body: some View {
         dog
+            .background { props(inFront: false) }
+            .overlay { props(inFront: true) }
             .overlay(alignment: .top) { caption }
             .position(position)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -53,6 +59,33 @@ struct DoggoOverlayView: View {
         .shadow(color: .black.opacity(0.3), radius: 5, x: 0, y: 5)
     }
 
+    /// 行動に使う小物。犬の絵と別に描くので、絵文字や利用者が追加した犬種でも出る
+    @ViewBuilder private func props(inFront: Bool) -> some View {
+        let unit = height / BehaviorProps.canvas.height
+        Group {
+            switch doggo.behavior {
+            case .marking where !inFront: BehaviorProps.Puddle(size: progress)
+            case .poop where !inFront && isRelieved: BehaviorProps.Poop().transition(.scale(scale: 0.2, anchor: .top))
+            case .eat where inFront: BehaviorProps.Bowl(remaining: 1 - progress)
+            default: EmptyView()
+            }
+        }
+        .frame(width: BehaviorProps.canvas.width, height: BehaviorProps.canvas.height)
+        .scaleEffect(x: movingRight ? unit : -unit, y: unit)
+        // 絵文字は足元が絵より高い位置にある
+        .offset(y: frames.isEmpty ? -17 * unit : 0)
+        .allowsHitTesting(false)
+    }
+
+    private func smallCaption(_ text: String) -> some View {
+        Text(text)
+            .font(.system(size: 17 * doggo.sizeScale, weight: .bold))
+            .foregroundStyle(.orange)
+            .shadow(radius: 2)
+            .fixedSize()
+            .offset(y: -20 * doggo.sizeScale)
+    }
+
     @ViewBuilder private var caption: some View {
         switch doggo.behavior {
         case .sitOnWork:
@@ -68,6 +101,9 @@ struct DoggoOverlayView: View {
                 .shadow(radius: 2)
                 .fixedSize()
                 .offset(x: (movingRight ? 60 : -60) * doggo.sizeScale, y: -40 * doggo.sizeScale)
+        case .eat: smallCaption("もぐもぐ…")
+        case .marking: smallCaption(isRelieved ? "なわばり！" : "シーッ…")
+        case .poop: smallCaption(isRelieved ? "スッキリ！" : "う〜ん…")
         default:
             EmptyView()
         }
@@ -92,6 +128,14 @@ struct DoggoOverlayView: View {
                 showingBark = visible
                 guard await pause(0.6) else { return }
             }
+
+        case .eat:
+            withAnimation(.linear(duration: doggo.behavior.duration - 0.5)) { progress = 1 }
+
+        case .marking, .poop:
+            withAnimation(.easeOut(duration: DoggoBehavior.toiletDuration)) { progress = 1 }
+            guard await pause(DoggoBehavior.toiletDuration) else { return }
+            withAnimation(.spring(duration: 0.35, bounce: 0.4)) { isRelieved = true }
 
         case .playfulZoom:
             for point in doggo.zoomPoints {

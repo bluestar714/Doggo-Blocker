@@ -5,6 +5,9 @@ enum DoggoBehavior: String, CaseIterable, Sendable {
     case sitOnWork
     case bark
     case playfulZoom
+    case eat
+    case marking
+    case poop
 
     var duration: Double {
         switch self {
@@ -12,23 +15,32 @@ enum DoggoBehavior: String, CaseIterable, Sendable {
         case .sitOnWork: 5
         case .bark: 2
         case .playfulZoom: 4
+        case .eat: 5
+        case .marking: 4
+        case .poop: 5
         }
     }
+
+    /// marking と poop で用を足し終えるまでの秒数。同梱の絵もこの時刻に立ち姿へ戻る
+    static let toiletDuration: Double = 3
 
     /// 画面上を移動する行動か
     var isMoving: Bool {
         switch self {
         case .walkAcross, .playfulZoom: true
-        case .sitOnWork, .bark: false
+        case .sitOnWork, .bark, .eat, .marking, .poop: false
         }
     }
 
     static func random() -> DoggoBehavior {
-        switch Int.random(in: 1...10) {
+        switch Int.random(in: 1...14) {
         case ...3: .walkAcross
         case ...6: .sitOnWork
         case ...8: .bark
-        default: .playfulZoom
+        case ...10: .playfulZoom
+        case ...12: .eat
+        case 13: .marking
+        default: .poop
         }
     }
 }
@@ -93,7 +105,7 @@ struct DoggoObstruction {
         case .sitOnWork:
             x = .random(in: share(visibleX))
             yRange = 0.4...0.6
-        case .bark:
+        case .bark, .eat, .marking, .poop:
             x = .random(in: share(visibleX))
             yRange = 0.5...0.8
         case .playfulZoom:

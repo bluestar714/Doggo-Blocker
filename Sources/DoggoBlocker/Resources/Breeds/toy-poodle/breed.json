@@ -9,7 +9,10 @@
     "walkAcross": ["walk-1.svg", "walk-2.svg", "walk-3.svg", "walk-4.svg", "walk-5.svg", "walk-6.svg", "walk-7.svg", "walk-8.svg"],
     "playfulZoom": ["run-1.svg", "run-2.svg", "run-3.svg", "run-4.svg", "run-5.svg", "run-6.svg"],
     "bark": ["bark-1.svg", "bark-2.svg"],
-    "sitOnWork": ["sleep-1.svg", "sleep-2.svg", "sleep-3.svg", "sleep-2.svg"]
+    "sitOnWork": ["sleep-1.svg", "sleep-2.svg", "sleep-3.svg", "sleep-2.svg"],
+    "eat": ["eat-1.svg", "eat-2.svg"],
+    "marking": ["mark-1.svg", "mark-2.svg", "mark-1.svg", "mark-2.svg", "mark-1.svg", "mark-2.svg", "mark-1.svg", "mark-2.svg", "mark-1.svg", "mark-2.svg", "mark-1.svg", "mark-2.svg", "bark-2.svg", "stand.svg", "bark-2.svg", "stand.svg", "bark-2.svg", "stand.svg", "bark-2.svg", "stand.svg"],
+    "poop": ["poop-1.svg", "poop-2.svg", "poop-1.svg", "poop-2.svg", "poop-1.svg", "poop-2.svg", "poop-1.svg", "poop-2.svg", "poop-1.svg", "poop-2.svg", "poop-1.svg", "poop-2.svg", "bark-2.svg", "stand.svg", "bark-2.svg", "stand.svg", "bark-2.svg", "stand.svg", "bark-2.svg", "stand.svg", "bark-2.svg", "stand.svg", "bark-2.svg", "stand.svg"]
   },
-  "fps": { "walkAcross": 16, "playfulZoom": 14, "bark": 1.6667, "sitOnWork": 2 }
+  "fps": { "walkAcross": 16, "playfulZoom": 14, "bark": 1.6667, "sitOnWork": 2, "eat": 4, "marking": 4, "poop": 4 }
 }
